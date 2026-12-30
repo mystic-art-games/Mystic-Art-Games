@@ -4,7 +4,7 @@ Use the glass scrollbar from Helianthe's About view as the default in existing a
 
 The user prefers fast implementation and tests changes personally. Do not run automated tests, manual smoke tests, browser checks, or other post-change verification unless the user explicitly requests it. Report what changed without claiming it was tested.
 
-Create local Git commits for completed changes. Do not push to a remote repository.
+Create Git commits for completed changes. For Helianthe tasks, run `git push` on the current branch immediately after each commit without asking for separate approval. Keep commits for other website tasks local.
 Do not report file counts, lines added or removed, or other change statistics in user-facing updates.
 Do not mention which files, paths, or repositories were changed in progress updates or final replies unless the user asks for those details.
 
