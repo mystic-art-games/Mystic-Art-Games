@@ -6,3 +6,5 @@
 - Rules covers the full tabletop procedure and Glossary defines keywords and markers. Factions presents the visions and card identities. Ideas is publicly readable and requires sign-in to post.
 
 The navigation markup lives in [index.html](index.html). Fragment routing and tab behavior live in [app.mjs](app.mjs).
+
+For the Cards and Decks views, see [card frames and export](card-templates.md) for active assets, artwork alignment and print dimensions.
