@@ -4,7 +4,7 @@ Use the glass scrollbar from Helianthe's About view as the default in existing a
 
 The user prefers fast implementation and tests changes personally. Do not run automated tests, manual smoke tests, browser checks, or other post-change verification unless the user explicitly requests it. Report what changed without claiming it was tested.
 
-Create Git commits for completed changes. For Helianthe tasks, run `git push` on the current branch immediately after each commit without asking for separate approval. Keep commits for other website tasks local.
+Commit completed changes for every task across MysticWebsite. Pair each commit with an immediate push on the current branch (`git commit … && git push`) without asking for separate approval. Do not defer the push until the end of a series of changes. Report the commit hash and push result, including the reason if the push fails.
 Do not report file counts, lines added or removed, or other change statistics in user-facing updates.
 Do not mention which files, paths, or repositories were changed in progress updates or final replies unless the user asks for those details.
 
