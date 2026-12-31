@@ -1,8 +1,8 @@
 import { cardRuleTitle } from './card-rule-titles.mjs';
-import { t } from './i18n.mjs?v=dawn-1';
+import { t } from './i18n.mjs?v=vestige-1';
 import { canEntangle } from './play-flow-network.mjs';
 import { normalizedPlayEffect, terrainLabel } from './terrain-labels.mjs';
-import { vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
+import { entityEffectsSuppressed, vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
 
 const terrainTypes = ['Symbiosis', 'Flow', 'Verdant', 'Radiance'];
 const placementRules = {
@@ -29,6 +29,13 @@ const shapeRules = {
 export function entityEffectKind(card, action) {
   const rule = (action === 'shape' ? shapeRules : placementRules)[cardRuleTitle(card.title)];
   const effect = normalizedPlayEffect(card.effect);
+  if (action === 'place' && card.title === 'Bubble Transmutation'
+    && effect.startsWith('when placed: choose another symbiosis entity in the world. this entity becomes a copy of it')) return 'replicator';
+  if (action === 'shape' && card.title === 'Tideglass Lagoon'
+    && effect.endsWith('when shaped: you may protect a terrain adjacent to the newly created terrain.')) return 'shelter_shape';
+  if (card.title === 'Sludge Bath' && effect.startsWith('when placed: remove an adjacent terrain or entity.')) return 'remove_neighbor';
+  if (action === 'place' && card.title === 'Tropical Rainfall'
+    && effect.endsWith('when placed: transform an adjacent terrain into another one.')) return 'transform_neighbor';
   if (action === 'place' && card.title === 'Wandering Sylvarium'
     && effect === 'when placed: create a verdant terrain in an adjacent node. dawn: if this entity is adjacent to 4 verdant terrains, create a verdant terrain and remove this entity.') return 'sylvarium_place';
   if (rule?.[0] === 'through_fire_reborn') return effect.replace(/\.$/, '') === rule[1] ? rule[0] : null;
@@ -42,6 +49,19 @@ const lumens = node => Number(node?.lumens || 0);
 export const isEmptyTerrain = node => Boolean(node?.terrain && !node.entity);
 export const canReceiveProtection = node => Boolean(node?.terrain && !node.protected);
 
+export function traditionBlocksPlacement(board, key, affinity) {
+  return affinity !== 'Symbiosis' && boardKeys.some(k => adjacent(key, k)
+    && board[k]?.entity?.title === 'Drownsomnia' && board[k].entity.terrain === 'Symbiosis'
+    && !entityEffectsSuppressed(board, k));
+}
+
+export function canPlaceFromArchive(board, key, card) {
+  if (card?.card_type !== 'Entity' || !board[key]?.terrain || vigilBlocksPlacement(board, key)
+    || traditionBlocksPlacement(board, key, card.terrain)) return false;
+  return normalizedPlayEffect(card.effect).startsWith('place this entity only on empty non-symbiosis terrain.')
+    ? board[key].terrain !== 'Symbiosis' : board[key].terrain === card.terrain;
+}
+
 export function entityEffectStep(kind, board, source, choices, archive = []) {
   const node = key => board[key] || {};
   const nearby = key => adjacent(source, key);
@@ -52,6 +72,21 @@ export function entityEffectStep(kind, board, source, choices, archive = []) {
     label, field, optional, boardTargets: boardKeys.filter(predicate),
   });
   switch (kind) {
+    case 'replicator':
+      return choices.target ? null : cell('Choose another Vestige Entity to copy', 'target',
+        key => key !== source && node(key).entity?.terrain === 'Symbiosis');
+    case 'shelter_shape':
+      return 'target' in choices ? null : cell('Choose an adjacent Terrain to protect or skip', 'target',
+        key => nearby(key) && canReceiveProtection(node(key)), true);
+    case 'remove_neighbor':
+      return choices.target ? null : cell('Choose an adjacent empty Terrain or Entity to remove', 'target',
+        key => nearby(key) && Boolean(node(key).terrain));
+    case 'transform_neighbor':
+      if (!choices.target) return cell('Choose an adjacent Terrain to transform', 'target',
+        key => nearby(key) && Boolean(node(key).terrain));
+      return choices.terrain ? null : { label: t('Choose a different Terrain type'), field: 'terrain',
+        options: terrainTypes.filter(type => type !== node(choices.target).terrain)
+          .map(terrain => ({ label: terrainLabel(terrain), value: { terrain } })) };
     case 'through_fire_reborn': {
       const canSacrifice = key => key !== source && isEmptyTerrain(node(key)) && node(key).terrain === 'Verdant' && !node(key).protected;
       if (!('sacrifice' in choices) && boardKeys.some(canSacrifice)) {

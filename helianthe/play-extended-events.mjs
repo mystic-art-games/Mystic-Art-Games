@@ -1,10 +1,10 @@
 import { cardRuleTitle } from './card-rule-titles.mjs';
-import { t } from './i18n.mjs?v=dawn-1';
+import { t } from './i18n.mjs?v=vestige-1';
 import { canEntangle, flowGroup, nodesShareSide as adjacent } from './play-flow-network.mjs';
-import { localizedCardTitle } from './card-localization.mjs?v=starter-en-1';
+import { localizedCardTitle } from './card-localization.mjs?v=vestige-1';
 import { terrainLabel } from './terrain-labels.mjs';
 import { entityEffectsSuppressed, vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
-import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=dawn-1';
+import { canPlaceFromArchive, entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=vestige-1';
 
 // These are the Event texts currently present in the online card catalog.
 // Match the dealt card's text, not just its title, so edited cards cannot
@@ -13,7 +13,9 @@ export const extendedEventRules = {
   'Entitmania': ['evoke 1 additional entity.', 'extra_entity', ''],
   'Biodeconstruction': ['remove a verdant terrain to remove an entity adjacent to that terrain.', 'biodeconstruction', 'empty unprotected Verdant Terrain'],
   'Genome Reactivation': ['remove a verdant terrain to reclaim an entity from your archive to your hand.', 'regrow', 'empty unprotected Verdant Terrain'],
-  'Bubble Swap': ['switch places of two entities.', 'swap_entities', 'an Entity'],
+  'Bubble Swap': ['swap the positions of two entities. you cannot choose a protected non-symbiosis entity.', 'cultural_swap', 'an Entity'],
+  'Guided Succession': ['remove an entity adjacent to at least 2 verdant terrains.', 'lilac_overgrowth', 'an Entity'],
+  'Memories of Atlantis': ['remove a symbiosis entity to reclaim another entity from your archive and place it on the terrain the removed entity occupied.', 'reconstruction', 'an unprotected Vestige Entity'],
   'Bubble Switch': ['relocate a flow entity from a flow terrain to an adjacent terrain, after that change that terrain to a flow terrain.', 'bubble_switch', 'a Flow Entity on Flow Terrain'],
   'Compost Front': ['remove an empty verdant terrain to remove an entity.', 'compost_front', 'empty Verdant Terrain'],
   'Dematerialize': ['choose an unprotected entity in the world. resolve its when placed effect, if any, as if you had placed it. then remove that entity.', 'dematerialize', 'an unprotected Entity'],
@@ -27,7 +29,7 @@ export const extendedEventRules = {
   'Landshift': ['move a verdant entity to another empty verdant terrain.', 'landshift', 'a Verdant Entity'],
   'Lilac Overgrowth': ['choose a terrain with 2 adjacent verdant terrains. remove its entity.', 'lilac_overgrowth', 'Terrain adjacent to two Verdant Terrain cards'],
   'Liquid Protection': ['choose a pair of adjacent flow entities. protect them.', 'liquid_protection', 'a Flow Entity'],
-  'Migration of Wind-Sails': ['relocate a flow entity to an empty terrain.', 'migration_wind_sails', 'a Flow Entity'],
+  'Migration of Wind-Sails': ['move a symbiosis entity to another empty terrain.', 'exhibition', 'a Vestige Entity'],
   'Natural Habitat': ['choose a verdant terrain with entity. draw cards equal to the number of adjacent verdant terrains minus 2.', 'natural_habitat', 'Verdant Terrain with an Entity'],
   "Poseidon's Chosen One": ['if you have 3 or more entities in your archive, you may reclaim one of them to your hand.', 'poseidons_chosen_one', ''],
   'Reclamation Pulse': ['remove a verdant terrain to protect a verdant terrain. draw 1 card.', 'reclamation_pulse', 'empty Verdant Terrain'],
@@ -46,6 +48,8 @@ export const extendedEventRules = {
 
 export const extendedKinds = new Set(Object.values(extendedEventRules).map(rule => rule[1]));
 extendedKinds.add('solar_cost');
+extendedKinds.add('swap_entities');
+extendedKinds.add('migration_wind_sails');
 
 const visibleCells = board => {
   const cells = [];
@@ -82,11 +86,13 @@ function terrainStep(label, excluded) {
 const pairedEvents = new Set([
   'restoration_nursery',
   'swap_entities', 'bubble_switch', 'relocate_terrain', 'landshift', 'liquid_protection',
+  'exhibition', 'cultural_swap', 'reconstruction',
   'migration_wind_sails', 'wave_of_change',
 ]);
 
 const entityTargetSteps = {
   swap_entities: [0, 1], bubble_switch: [0], compost_front: [1], biodeconstruction: [1], dematerialize: [0],
+  cultural_swap: [0, 1], exhibition: [0], reconstruction: [0],
   fertile_rain_any: [0], fungal_rainwood: [0], return_entity: [0], landshift: [0],
   lilac_overgrowth: [0], liquid_protection: [0, 1], migration_wind_sails: [0],
   natural_habitat: [0], skyfire_pair: [0, 1], waterish_doppelganger: [0],
@@ -118,6 +124,20 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex }) {
       if (count === 1) return boardStep(t('Choose another Terrain to receive Protection'), board,
         (node, key) => canReceiveProtection(node) && key !== source);
       return null;
+    case 'cultural_swap':
+      return count >= 2 ? null : boardStep(t(count ? 'Choose the second Entity' : 'Choose the first Entity'), board,
+        (node, key) => entity(node) && key !== source && (!node.protected || node.entity.terrain === 'Symbiosis'));
+    case 'exhibition':
+      if (!count) return boardStep(t('Choose a Vestige Entity to move'), board, node => node.entity?.terrain === 'Symbiosis');
+      return count === 1 ? boardStep(t('Choose empty Terrain'), board, isEmptyTerrain) : null;
+    case 'reconstruction': {
+      if (!count) return boardStep(t('Choose an unprotected Vestige Entity to remove'), board,
+        node => node.entity?.terrain === 'Symbiosis' && !node.protected);
+      if (count > 1) return null;
+      const step = archiveStep(t('Choose an Entity to Reclaim'), archive, 'Entity');
+      step.options = step.options.filter(({ value }) => canPlaceFromArchive(board, source, archive[value.index]));
+      return step;
+    }
     case 'swap_entities':
       if (count === 0) return boardStep(t('Choose the first Entity'), board, entity);
       if (count === 1) return boardStep(t('Choose the second Entity'), board, (node, key) => entity(node) && key !== source);

@@ -1,6 +1,6 @@
-import { language, t } from './i18n.mjs?v=aurelia-base-1';
+import { language, t } from './i18n.mjs?v=vestige-1';
 import { cardEffectLabel, polishActionLabels, polishPhaseLabels } from './terrain-labels.mjs';
-import { polishCards, polishPatronCredos, polishPatronRules, polishFriendPatronEpithets } from './card-translations-pl.mjs?v=starter-en-1';
+import { polishCards, polishPatronCredos, polishPatronRules, polishFriendPatronEpithets } from './card-translations-pl.mjs?v=vestige-1';
 
 let translationSourcesById = new Map();
 let translationSourcesByTitle = new Map();

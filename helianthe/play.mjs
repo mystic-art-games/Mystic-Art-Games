@@ -1,13 +1,13 @@
 import { cardRuleTitle } from './card-rule-titles.mjs';
-import { t, translateMarkup } from './i18n.mjs?v=dawn-1';
-import { localizedCardTitle } from './card-localization.mjs?v=starter-en-1';
+import { t, translateMarkup } from './i18n.mjs?v=vestige-1';
+import { localizedCardTitle } from './card-localization.mjs?v=vestige-1';
 import { normalizedPlayEffect, terrainLabel, cardEffectLabel, routeLabel } from './terrain-labels.mjs';
-import { extendedEventRules, extendedKinds, extendedEventStep } from './play-extended-events.mjs?v=dawn-1';
-import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=dawn-1';
+import { extendedEventRules, extendedKinds, extendedEventStep } from './play-extended-events.mjs?v=vestige-1';
+import { traditionBlocksPlacement, entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=vestige-1';
 import { entityEffectsSuppressed, passiveEntityKind, vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
 
 import { patronDisplayName } from './patrons.mjs?v=aurelia-base-1';
-import { showArtworkSpinner } from './card-renderer.mjs?v=starter-en-1';
+import { showArtworkSpinner } from './card-renderer.mjs?v=vestige-1';
 
 const terrainFullArtUrl = terrain => new URL(`./assets/Terrain_${terrain}_Full_Art.png`, import.meta.url).href;
 const defaultTableName = hostName => `${Array.from(String(hostName ?? '').trim() || 'Player').slice(0, 52).join("")}'s Table`;
@@ -404,6 +404,8 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const current = extendedEventRules[card?.title];
     // Cards already dealt may still carry the earlier wording.
     if (card?.title === 'Genome Reactivation' && effect === 'remove a verdant terrain to reclaim an entity from your archive.') return current;
+    if (card?.title === 'Bubble Swap' && effect === 'switch places of two entities.') return [effect, 'swap_entities', 'an Entity'];
+    if (card?.title === 'Migration of Wind-Sails' && effect === 'relocate a flow entity to an empty terrain.') return [effect, 'migration_wind_sails', 'a Flow Entity'];
     if (current?.[0] === effect) return current;
     const rule = eventEffects[cardRuleTitle(card?.title)];
     if (rule?.[0] === effect) return rule;
@@ -712,7 +714,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
   }
   function legalEventTarget(kind, node, key) {
     const board = room?.board || {};
-    if (extendedKinds.has(kind)) return Boolean(extendedEventStep(kind, [], { board })?.options
+    if (extendedKinds.has(kind)) return Boolean(extendedEventStep(kind, [], { board, archive: gameState?.archive })?.options
       .some(option => option.value.type === 'cell' && option.value.key === key));
     if (kind === 'recall_event') return false;
     if (kind === 'greenway') return !node?.terrain && !vigilBlocksCreation(board, key) && (eventNeighbors(key).some(k => board[k]?.terrain)
@@ -765,6 +767,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       || (!terrainTypes.includes(card?.terrain) && !dreamwellCreatesTerrain(card))) return null;
     const board = room.board || {};
     const createsAndPlaces = dreamwellCreatesTerrain(card) || workshopCreatesTerrain(card);
+    if ((createsAndPlaces || node?.terrain) && traditionBlocksPlacement(board, key, card.terrain)) return null;
     if (!node?.terrain) return node?.entity || !canCreateTerrainAt(key) || vigilBlocksCreation(board, key)
       || (createsAndPlaces && vigilBlocksPlacement(board, key))
       ? null : createsAndPlaces ? 'create_place'
@@ -773,7 +776,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     if (node.entity) return null;
     if (!terrainTypes.includes(node.terrain)) return null;
     const effect = String(card.effect || '').replace(/\s+/g, ' ').toLowerCase();
-    if (effect.includes('this entity can be evoked only on a non-vestige terrain')) {
+    if (effect.includes('this entity can be evoked only on a non-vestige terrain') || effect.startsWith('place this entity only on empty non-vestige terrain.')) {
       return node.terrain === 'Symbiosis' || node.terrain === 'Vestige' ? null : 'place';
     }
     if (effect.includes('this entity can be evoked only on a non-flow terrain')) {
@@ -1151,7 +1154,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     return '';
   }
   function syncAutomaticPhase() {
-    if (room?.forest_reactions?.length) return;
+    if (room?.shelter_reaction || room?.forest_reactions?.length) return;
     const key = automaticPhaseKey();
     if (key === phaseAdvanceKey) return;
     clearTimeout(phaseAdvanceTimer);
@@ -1210,6 +1213,14 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       next.hidden = false;
       next.disabled = !canResolve || phaseBusy;
       next.textContent = canResolve ? t('Resolve Wandering Sylvarium') : t('Waiting for Wandering Sylvarium');
+    }
+    if (room?.shelter_reaction) {
+      const mine = room.shelter_reaction.player === userId;
+      game.dataset.canPlayCards = 'false';
+      extra.hidden = true;
+      next.hidden = false;
+      next.disabled = !mine || phaseBusy;
+      next.textContent = t(mine ? 'Use Tideglass Lagoon?' : 'Waiting for Tideglass Lagoon');
     }
     next.parentElement.hidden = phases.hidden;
     syncAutomaticPhase();
@@ -1742,7 +1753,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const plan = beginningPlan();
     const choosingEntangle = beginningTargetSource && beginningTargetMode === 'entangle';
     const canResolve = own && !phaseBusy && !archiveRecallPicker && !choosingEntangle
-      && Boolean(gameState) && !room.forest_reactions?.length;
+      && Boolean(gameState) && !room.shelter_reaction && !room.forest_reactions?.length;
     $('game-beginning-actions').hidden = !own || effects.length === 0;
     $('game-beginning-one').disabled = !canResolve || beginningResolution(plan, true).entries.some(entry => !plan.get(entry.source)?.valid);
     $('game-beginning-all').disabled = !canResolve || beginningResolution(plan).entries.some(entry => !plan.get(entry.source)?.valid);
@@ -2392,8 +2403,34 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       }
     }
   }
+  async function resolveShelter() {
+    const reaction = room?.shelter_reaction;
+    if (!reaction || reaction.player !== userId || phaseBusy) return;
+    const { id, revision } = room;
+    const expected = epoch;
+    phaseBusy = true;
+    renderTurnPhase();
+    try {
+      const key = await chooseEffectBoardTarget('Choose a Tideglass Lagoon to remove or skip to let the marked Entity be removed',
+        reaction.options, { optional: true });
+      if (key === undefined || epoch !== expected || room?.id !== id) return;
+      await rpc('play_resolve_forest_reaction', {
+        p_room_id: id, p_source: `shelter:${revision}:${reaction.target}`, p_target: key,
+      });
+      await refreshRoom();
+      await loadGameState(true);
+    } catch (error) {
+      if (epoch === expected) message(friendly(error), true);
+    } finally {
+      if (epoch === expected) {
+        phaseBusy = false;
+        renderTurnPhase();
+      }
+    }
+  }
   $('game-next-phase').addEventListener('click', () => {
-    if (room?.forest_reactions?.length) void resolveForestReaction();
+    if (room?.shelter_reaction) void resolveShelter();
+    else if (room?.forest_reactions?.length) void resolveForestReaction();
     else void advanceTurnPhase();
   });
   $('game-extra-draw').addEventListener('click', () => void advanceTurnPhase(true));
@@ -2798,6 +2835,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
   });
   window.addEventListener('blur', hideHoveredCardPreview);
   function cardPlayBlockReason(card, handIndex) {
+    if (room?.shelter_reaction) return 'Resolve Tideglass Lagoon first.';
     if (['mulligan_first', 'mulligan_second'].includes(room?.turn_phase)) return 'You can play cards after both players finish their mulligans.';
     if (room?.turn_player_id !== userId) return "You can play cards only on your turn.";
     if (room?.turn_phase !== 'main') return 'You can play cards only during Act.';
@@ -3156,6 +3194,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const title = String(card.title || card.name || '').trim().toLocaleLowerCase();
     const full = catalog.find(item => id && String(item.id) === String(id))
       || catalog.find(item => title && item.title?.trim().toLocaleLowerCase() === title);
+    if (card.copy_origin) return { ...full, ...card };
     return full ? { ...card, ...full,
       ...(card.card_type === 'Entity' && card.terrain ? { terrain: card.terrain } : {}) } : card;
   }
@@ -3294,12 +3333,12 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       picker.resolve(null);
     }
   }
-  function chooseArchiveRecall(type, entries, { skip = null, hold = true } = {}) {
+  function chooseArchiveRecall(type, entries, { skip = null, hold = true, place = false } = {}) {
     if (!entries.length || room?.status !== 'active') return Promise.resolve(null);
     closeArchiveBrowser(false);
     hideHoveredCardPreview();
     clearBeginningConnector();
-    const prompt = 'Choose an ' + type + ' to Reclaim to your hand.';
+    const prompt = place ? t('Choose an Entity to place on the vacated Terrain.') : 'Choose an ' + type + ' to Reclaim to your hand.';
     return new Promise(resolve => {
       archiveRecallPicker = { entries, prompt, skip, hold, resolve, roomId: room.id, turn: room.turn_number };
       archiveBrowserCards = entries.map(({ card }) => resolveHandCard(card));
@@ -3663,7 +3702,8 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     });
     if (entries.length) {
       const skip = step.options.find(option => option.value.type === 'skip');
-      void chooseArchiveRecall(entries[0].card.card_type, entries, { skip }).then(async selection => {
+      const place = event.rule[1] === 'reconstruction';
+      void chooseArchiveRecall(entries[0].card.card_type, entries, { skip, place, hold: !place }).then(async selection => {
         if (!selection) { hideCardPreview(); return; }
         event.selected.push(selection.value);
         if (selection.card) event.recall = selection;
@@ -3681,7 +3721,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const event = { extended: true, card, handIndex, rule, selected: [] };
     if (targetX !== null && targetY !== null) {
       const key = `${targetX},${targetY}`;
-      const first = extendedEventStep(rule[1], [], { board: room?.board || {} });
+      const first = extendedEventStep(rule[1], [], { board: room?.board || {}, archive: gameState?.archive });
       const choice = first?.options.find(option => option.value.type === 'cell' && option.value.key === key);
       if (choice) event.selected.push(choice.value);
       else if (rule[1] !== 'terrestrial_reorientation') { blockedPlayNotice(t`Choose ${rule[2]}.`); return; }
@@ -3713,6 +3753,17 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     phaseBusy = true;
     renderTurnPhase();
     try {
+      if (event.rule[1] === 'reconstruction') {
+        const card = gameState.archive[choices.archive_index];
+        const source = choices.cells[0];
+        if (!card || !source) return;
+        const kind = entityEffectKind(card, 'place');
+        if (kind && !entityEffectsSuppressed(room.board, source)) {
+          const placement = await chooseEntityEffect(kind, source, room.board[source].terrain);
+          if (!placement || expected !== epoch || room?.id !== roomId) return;
+          choices.placement = placement.choices;
+        }
+      }
       const result = await rpc('play_evoke_extended_event', {
         p_room_id: roomId, p_expected_turn: room.turn_number,
         p_hand_index: event.handIndex, p_card_id: cardId,
@@ -3724,10 +3775,10 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       if (event.recall && Number.isInteger(choices.discard_index)) {
         removedIndexes.push(choices.discard_index + Number(choices.discard_index >= event.handIndex));
       }
-      const archiveMotion = animateDiscardToArchive(removedIndexes, { reflowHand: !event.recall && !(result?.drawn > 0) });
+      const archiveMotion = animateDiscardToArchive(removedIndexes, { reflowHand: (!event.recall || event.rule[1] === 'reconstruction') && !(result?.drawn > 0) });
       hideCardPreview();
       const drawn = result?.drawn_cards || horizon.slice(0, result?.drawn || 0);
-      if (event.recall) {
+      if (event.recall && event.rule[1] !== 'reconstruction') {
         await Promise.all([archiveMotion, animateCardsToHand([event.recall.card, ...drawn],
           removedIndexes, 110, null, [event.recall], result?.reshuffles)]);
       } else {
@@ -3953,8 +4004,11 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const normalizedEffect = normalizedPlayEffect(card.effect);
     const grantsEvocation = (card.title === 'Confluence' && normalizedEffect === 'when placed: you may evoke 1 additional entity this turn. when shaped: draw 1 card.')
       || (card.title === 'The High Seas' && normalizedEffect === 'you may evoke 1 additional entity each turn. when shaped: draw 1 card.');
-    const knownEntryEffect = !suppressed && (grantsEvocation || entryEffects[cardRuleTitle(card.title)] === normalizedEffect);
+    const knownEntryEffect = !suppressed && (grantsEvocation || entryEffects[cardRuleTitle(card.title)] === normalizedEffect
+      || (card.title === 'River Pact Crossing' && normalizedEffect.endsWith('when shaped: each patron draws 1 card.'))
+      || (card.title === 'Ecosounders' && normalizedEffect.startsWith('when placed: draw 1 card.')));
     const hasOngoingEffect = suppressed || passiveEntityKind(card) || beginningEffectKind(card) || (card.title === 'Depthcloak' && entityEffectKind(card, 'shape') === 'protect_any')
+      || (card.terrain === 'Symbiosis' && ['Tideglass Lagoon', 'Drownsomnia', 'Depthcloak'].includes(card.title))
       || (card.title === "Nautilus's Thought" && normalizedEffect === 'while this entity is on symbiosis terrain, it counts as 2 symbiosis entities toward your dreamwardens vision.');
     const kupalaNight = !suppressed && action === 'place' && card.title === 'Kupala Night'
       && normalizedEffect.replaceAll('’', "'") === "when placed: draw 1 card for each flow terrain with at least 1 entanglement in this entity's flow group.";
@@ -3994,7 +4048,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         if (expected !== epoch || room?.id !== roomId) return;
         const landed = $('game-board').querySelector('[data-key="' + CSS.escape(source) + '"] .play-node-entity-card');
         const flightCanvas = flight?.flight.querySelector('canvas:not([hidden])');
-        if (landed && flightCanvas?.width && flightCanvas.height) {
+        if (landed && !landed.dataset.copyLabel && flightCanvas?.width && flightCanvas.height) {
           const canvas = landed.querySelector('canvas');
           canvas.width = flightCanvas.width;
           canvas.height = flightCanvas.height;
@@ -4623,6 +4677,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       const cell = document.createElement('div'); cell.className = 'play-game-node';
       if (isCenter && !node?.terrain) cell.classList.add('terrain-center');
       cell.dataset.key = key;
+      cell.classList.toggle('is-shelter-target', key === room.shelter_reaction?.target);
       const logHighlight = document.createElement('div');
       logHighlight.className = 'play-node-log-highlight';
       logHighlight.setAttribute('aria-hidden', 'true');
@@ -4651,6 +4706,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
           cell.classList.add('has-entity');
           const entityCard = resolveGameCard(node.entity);
           const entity = document.createElement('div'); entity.className = 'play-node-entity-card';
+          if (node.entity.copy_origin) entity.dataset.copyLabel = t('Copy');
           entity.classList.toggle('faces-opponent', Boolean(opponentId && node.entity.owner_id === opponentId));
           entity._playCard = entityCard;
           if (arrivingEntityKey === cell.dataset.key) entity.classList.add('is-arriving');

@@ -27,11 +27,11 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <title>Helianthe</title>
   <link rel="stylesheet" href="./style.css?v=aurelia-world-1">
-  <link rel="stylesheet" href="./play.css?v=shared-land-1">
+  <link rel="stylesheet" href="./play.css?v=vestige-1">
   <link rel="stylesheet" href="./board.css">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
-    import('./app.mjs?v=dawn-1').catch(error => {
+    import('./app.mjs?v=vestige-1').catch(error => {
       document.querySelector('#startup-error').hidden = false;
       console.error('Helianthe could not start.', error);
     });
@@ -642,6 +642,9 @@
                     </div>
                   </div>
                   <p>Your basic Entity action lets you either evoke and place an Entity or Shape Terrain with it. An Entity used to Shape never enters the Land.</p>
+                  <h3>Placement and movement</h3>
+                  <p>Resolve When Placed when an Entity enters the Land, including when an effect places it from the Archive. Moving Entities, swapping their positions or transforming the Terrain beneath them does not trigger When Placed. Placement restrictions do not apply to moves or swaps. Markers stay on their Terrains. Continuous effects use the new positions immediately.</p>
+                  <p>Bubble Transmutation copies the chosen Entity’s name, Terrain type and effects at the moment of placement. Skip the copied When Placed effect. You keep control of the copy. It gains no markers, Protection or temporary effects from the original. The copy persists even if the original moves, changes or leaves the Land. When the copy leaves the Land, it immediately becomes Bubble Transmutation again.</p>
                   <h3>Extra Entity evocations</h3>
                   <p>Extra evocations add up, including those from multiple copies of the same card. You can evoke several Entities in a row. Finish each play, resolve reactions and check both Visions before the next one.</p>
                   <p>Extra evocations let you place Entities. Only your basic action lets you Shape. Use an extra evocation first to keep your basic action available. Unused evocations expire at the end of the turn.</p>
@@ -653,6 +656,7 @@
                   <p>In “Do X to do Y”, X is the cost. Pay it in full before resolving Y. If you cannot, pay nothing and skip that effect. If the cost is required to Evoke an Event, keep it in your hand.</p>
                   <p>To pay a removal cost, choose an unprotected Entity or unprotected Terrain. You cannot spend Protection to pay the cost. To consume Lumens, take the full amount, even from protected Terrain. To discard cards, put the required number of other cards from your hand into your Archive.</p>
                   <p>For Biodeconstruction, first remove an empty, unprotected Verdant Terrain. Then remove an Entity adjacent to its former Zone. If that Entity is protected, remove only Protection. The cost stays paid.</p>
+                  <p>Protection always applies first. If it stops removal, leave Tideglass Lagoon in play. When an effect would remove an adjacent unprotected Vestige Entity, the player who controls Tideglass Lagoon may remove it to save that Entity, even during another player’s turn. The Lagoon must be unprotected. Its removal is a cost. No Lagoon can prevent a removal paid as a cost.</p>
                   <p class="info-actions"><button type="button" data-open-tab="glossary">Look up keywords and markers</button></p>
                 </section>
                 <section id="rules-victory" class="guide-section">
@@ -715,7 +719,7 @@
                   <div><dt data-term="Reclaim">Reclaim</dt><dd>Move an Entity or Event from its owner's Archive to the destination stated by an effect. Reclaim alone does not Evoke, Place, or Shape.</dd></div>
                   <div><dt data-term="Create Terrain">Create Terrain</dt><dd>Take a card from the matching shared stack and place it in a legal Zone with the required Terrain type face up. Shape uses Create Terrain, so restrictions on Terrain creation apply to Shape and Terrain created this way triggers effects that react to Terrain creation.</dd></div>
                   <div><dt data-term="Evoke">Evoke</dt><dd>Invoke an Entity or Event from hand. Resolve an Entity's When Evoked effect before Placing it; resolve an Event and then Archive it.</dd></div>
-                  <div><dt data-term="Place">Place</dt><dd>Put an Evoked Entity on matching Terrain, then resolve its When Placed effect.</dd></div>
+                  <div><dt data-term="Place">Place</dt><dd>Place an Entity on matching Terrain, then resolve When Placed. An effect can also place an Entity from the Archive.</dd></div>
                   <div><dt data-term="Shape">Shape</dt><dd>To Shape with an Entity, Archive it from your hand as a Play action, then use Create Terrain to place matching Terrain on a legal Zone. Resolve that Entity's When Shaped effect, if present.</dd></div>
                   <div><dt data-term="Entity">Entity</dt><dd>A card that stays in a Zone on matching Terrain. An Entity can represent a person, organism, facility, or institution involved in rebuilding the Land.</dd></div>
                   <div><dt data-term="Zone">Zone</dt><dd>One of the 20 positions in the Land. Only a Terrain can carry Protection. A Terrain without an Entity is empty, even if it has Routes.</dd></div>
