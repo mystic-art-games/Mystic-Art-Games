@@ -1,5 +1,5 @@
 import { cardRuleTitle } from './card-rule-titles.mjs';
-import { t } from './i18n.mjs?v=costs-1';
+import { t } from './i18n.mjs?v=dawn-1';
 import { canEntangle } from './play-flow-network.mjs';
 import { normalizedPlayEffect, terrainLabel } from './terrain-labels.mjs';
 import { vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
@@ -29,6 +29,8 @@ const shapeRules = {
 export function entityEffectKind(card, action) {
   const rule = (action === 'shape' ? shapeRules : placementRules)[cardRuleTitle(card.title)];
   const effect = normalizedPlayEffect(card.effect);
+  if (action === 'place' && card.title === 'Wandering Sylvarium'
+    && effect === 'when placed: create a verdant terrain in an adjacent node. dawn: if this entity is adjacent to 4 verdant terrains, create a verdant terrain and remove this entity.') return 'sylvarium_place';
   if (rule?.[0] === 'through_fire_reborn') return effect.replace(/\.$/, '') === rule[1] ? rule[0] : null;
   return Array.isArray(rule) && rule[1] === effect ? rule[0] : null;
 }
@@ -66,6 +68,8 @@ export function entityEffectStep(kind, board, source, choices, archive = []) {
         return existing < 2 && (existing === 0 || !vigilBlocksPlacement(board, key));
       });
     }
+    case 'sylvarium_place':
+      return choices.target ? null : cell('Choose an adjacent empty Zone', 'target', key => nearby(key) && canCreate(key));
     case 'equatorial_forests':
       return choices.target ? null : cell('Choose an empty Zone for Verdant Terrain', 'target',
         key => canCreate(key) && boardKeys.some(other => present(other) && adjacent(key, other)));

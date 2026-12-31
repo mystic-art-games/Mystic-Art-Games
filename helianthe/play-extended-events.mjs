@@ -1,15 +1,16 @@
 import { cardRuleTitle } from './card-rule-titles.mjs';
-import { t } from './i18n.mjs?v=costs-1';
+import { t } from './i18n.mjs?v=dawn-1';
 import { canEntangle, flowGroup, nodesShareSide as adjacent } from './play-flow-network.mjs';
 import { localizedCardTitle } from './card-localization.mjs?v=starter-en-1';
 import { terrainLabel } from './terrain-labels.mjs';
 import { entityEffectsSuppressed, vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
-import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=costs-1';
+import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=dawn-1';
 
 // These are the Event texts currently present in the online card catalog.
 // Match the dealt card's text, not just its title, so edited cards cannot
 // silently resolve as an older version of an effect.
 export const extendedEventRules = {
+  'Entitmania': ['evoke 1 additional entity.', 'extra_entity', ''],
   'Biodeconstruction': ['remove a verdant terrain to remove an entity adjacent to that terrain.', 'biodeconstruction', 'empty unprotected Verdant Terrain'],
   'Genome Reactivation': ['remove a verdant terrain to reclaim an entity from your archive to your hand.', 'regrow', 'empty unprotected Verdant Terrain'],
   'Bubble Swap': ['switch places of two entities.', 'swap_entities', 'an Entity'],

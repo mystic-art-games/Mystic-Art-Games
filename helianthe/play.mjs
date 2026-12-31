@@ -1,9 +1,9 @@
 import { cardRuleTitle } from './card-rule-titles.mjs';
-import { t, translateMarkup } from './i18n.mjs?v=costs-1';
+import { t, translateMarkup } from './i18n.mjs?v=dawn-1';
 import { localizedCardTitle } from './card-localization.mjs?v=starter-en-1';
 import { normalizedPlayEffect, terrainLabel, cardEffectLabel, routeLabel } from './terrain-labels.mjs';
-import { extendedEventRules, extendedKinds, extendedEventStep } from './play-extended-events.mjs?v=starter-en-1';
-import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=costs-1';
+import { extendedEventRules, extendedKinds, extendedEventStep } from './play-extended-events.mjs?v=dawn-1';
+import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=dawn-1';
 import { entityEffectsSuppressed, passiveEntityKind, vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
 
 import { patronDisplayName } from './patrons.mjs?v=aurelia-base-1';
@@ -206,7 +206,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       <div class="play-game-board-wrap">
       <div class="play-game-left-stack">
         <aside id="play-game-card-preview" class="play-game-card-preview" aria-label="Card preview" hidden><canvas id="play-game-card-preview-canvas" hidden></canvas><img id="play-game-card-preview-image" alt="" hidden><span id="play-game-card-preview-fallback" class="play-hand-fallback"></span></aside>
-        <aside id="play-game-beginning-effects" class="play-beginning-effects" aria-label="Dawn Entity effects" hidden><strong>Dawn effects</strong><section class="play-beginning-zone" aria-label="Active effects"><ol id="play-game-beginning-list"></ol></section><section class="play-beginning-zone play-beginning-skipped-zone" aria-labelledby="play-game-beginning-skipped-title"><h3 id="play-game-beginning-skipped-title">Skip this turn</h3><ol id="play-game-beginning-skipped-list"></ol></section><div id="play-game-beginning-actions" class="play-beginning-actions" hidden><button id="play-game-beginning-one" type="button" class="action-add-save">Resolve One</button><button id="play-game-beginning-all" type="button" class="action-add-save">Resolve All</button></div></aside>
+        <aside id="play-game-beginning-effects" class="play-beginning-effects" aria-label="Dawn effects" hidden><strong title="Drag or use the arrow keys to change the order.">Dawn effects</strong><section class="play-beginning-zone" aria-label="Active effects"><ol id="play-game-beginning-list"></ol></section><section class="play-beginning-zone play-beginning-skipped-zone" aria-labelledby="play-game-beginning-skipped-title"><h3 id="play-game-beginning-skipped-title">Skip this turn</h3><ol id="play-game-beginning-skipped-list"></ol></section><div id="play-game-beginning-actions" class="play-beginning-actions" hidden><button id="play-game-beginning-one" type="button" class="action-add-save">Resolve One</button><button id="play-game-beginning-all" type="button" class="action-add-save">Resolve All</button></div></aside>
       </div>
       <svg class="play-beginning-connector" aria-hidden="true"><path id="play-game-beginning-connector"></path></svg>
       <div id="play-game-beginning-tooltip" class="play-beginning-tooltip" aria-hidden="true" hidden></div>
@@ -250,6 +250,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
           <li data-phase="2"><span class="play-game-phase-marker" aria-hidden="true"></span>Dusk</li>
         </ol>
         <p id="play-game-first-turn-note" class="play-game-first-turn-note" hidden>You go first. Skip Dawn on your first turn.</p>
+        <p id="play-game-extra-evokes" class="play-game-first-turn-note" aria-live="polite" hidden></p>
       </aside>
         <div class="play-game-phase-actions">
           <button id="play-game-extra-draw" class="action-add-save play-game-next-phase play-game-extra-draw" type="button" aria-label="Draw one card instead of playing and go to Dusk" hidden>Draw Instead</button>
@@ -750,21 +751,24 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
   function dreamwellCreatesTerrain(card) {
     const effect = normalizedPlayEffect(card?.effect);
     return cardRuleTitle(card?.title) === 'Dreamwell Courtyard' && ['Verdant', 'Evergreen'].includes(card.terrain)
-      && /^create verdant terrain, then (?:place|put) this entity there\.$/.test(effect);
+      && (effect === 'when evoked: create a verdant terrain and place this entity on it.' || /^create verdant terrain, then (?:place|put) this entity there\.$/.test(effect));
   }
   function workshopCreatesTerrain(card) {
     return card?.title === 'Lumen Workshop District' && card.terrain === 'Radiance'
       && /^create radiance terrain, then place this entity there\.$/i.test(String(card.effect || '').replace(/\s+/g, ' ').trim());
   }
+  function canEvokeEntity() {
+    return !room?.main_played_entity || room.main_extra_evokes > 0;
+  }
   function legalEntityAction(card, node, key) {
-    if (room?.turn_player_id !== userId || room?.turn_phase !== 'main' || room?.main_played_entity
+    if (room?.turn_player_id !== userId || room?.turn_phase !== 'main' || !canEvokeEntity()
       || (!terrainTypes.includes(card?.terrain) && !dreamwellCreatesTerrain(card))) return null;
     const board = room.board || {};
     const createsAndPlaces = dreamwellCreatesTerrain(card) || workshopCreatesTerrain(card);
     if (!node?.terrain) return node?.entity || !canCreateTerrainAt(key) || vigilBlocksCreation(board, key)
       || (createsAndPlaces && vigilBlocksPlacement(board, key))
       ? null : createsAndPlaces ? 'create_place'
-        : (terrainTypes.includes(entityShapeTerrain(card)) ? 'shape' : null);
+        : (!room.main_played_entity && !room.main_evocation_required && terrainTypes.includes(entityShapeTerrain(card)) ? 'shape' : null);
     if (createsAndPlaces || vigilBlocksPlacement(board, key)) return null;
     if (node.entity) return null;
     if (!terrainTypes.includes(node.terrain)) return null;
@@ -785,6 +789,12 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
   }
   function beginningEffectKind(card) {
     const effect = normalizedPlayEffect(card?.effect);
+    if (card?.title === 'Dawn Sower' && effect === 'dawn: fertilize 1 on an adjacent node.') return 'orchard_warden';
+    if (card?.title === 'Adaptive Ivy' && effect === 'dawn: fertilize 1 in an adjacent node. then, if this entity is adjacent to at least 2 verdant terrains, draw 1 card.') return 'ivy_required';
+    if (card?.title === 'Wandering Sylvarium' && effect === 'when placed: create a verdant terrain in an adjacent node. dawn: if this entity is adjacent to 4 verdant terrains, create a verdant terrain and remove this entity.') return 'sylvarium_dawn';
+    if (card?.title === 'Mirrorpool Shrine' && effect === 'dawn: if this entity is adjacent to at least 2 symbiosis entities, draw 1 card.') return 'agora_dawn';
+    if (card?.title === 'Efficient Grid' && effect === 'dawn: add 1 lumen on a radiance terrain.') return 'efficient_grid';
+    if (card?.title === 'Garden of Shared Roots' && /^when placed: you may create any terrain on an adjacent node\. dawn: draw 1 card if the terrain under this entity (?:has an entanglement|is entangled)\.$/.test(effect)) return 'garden_shared_roots';
     if (['March of Mushrooms', 'Marsh of Mushrooms', 'March of Mashrooms', 'March of Marshrooms', 'Marsh of Mashrooms', 'Marsh of Marshrooms'].includes(card?.title)
       && /^dawn: you may move this entity to (?:an |any )?adjacent empty (?:symbiosis )?terrain\. then,? (?:you may )?entangle (?:the )?terrain under this entity(?:, even if it did not move)?\.?$/.test(effect)) return 'march_of_marshrooms';
     if (card?.title === 'Efficient Grid'
@@ -810,10 +820,11 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const patron = room.turn_player_id === room.host_id ? room.host_patron_name : room.guest_patron_name;
     if (beginningEffectKind(card) === 'efficient_grid') return getPatronFactionIcon(patron).faction === 'Brightworks';
     if (!/^verdant patron’s dawn:/.test(effect)) return true;
-    return getPatronFactionIcon(patron).faction === 'Verdant';
+    return getPatronFactionIcon(patron).faction === 'Greenweave';
   }
   function beginningEffectOptional(card) {
     const kind = beginningEffectKind(card);
+    if (kind === 'garden_shared_roots') return false;
     return ['solar_converter', 'expansive_ivy'].includes(kind) || /\byou may\b/i.test(String(card?.effect || ''));
   }
   function beginningEffects({ includeSuppressed = false } = {}) {
@@ -821,11 +832,8 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       || room.beginning_effects_resolved_turn === room.turn_number) return [];
     const saved = room.beginning_effects_plan;
     const pending = saved?.turn === room.turn_number && Array.isArray(saved.pending_sources) ? saved.pending_sources : null;
-    return Object.entries(room.board || {}).flatMap(([source, node]) => {
+    const effects = Object.entries(room.board || {}).flatMap(([source, node]) => {
       if (!/^[0-4],[0-3]$/.test(source)) return [];
-      if (!node?.terrain && node?.fertilize?.owner_id === room.turn_player_id && (!pending || pending.includes(source))) {
-        return [{ source, kind: 'fertilize_conversion', card: { title: `Fertilize · ${formatNodeCoordinates(source)}` }, optional: false }];
-      }
       const entity = node?.entity;
       if (entity?.owner_id !== room.turn_player_id) return [];
       const kind = beginningEffectKind(entity);
@@ -834,9 +842,18 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       if (suppressed ? !includeSuppressed : pending && !pending.includes(source)) return [];
       const card = { ...resolveGameCard(entity), title: entity.title, effect: updatedIvyEffect(entity) };
       return [{ source, kind, card, suppressed, optional: beginningEffectOptional(entity) }];
-    }).sort((a, b) => Number(b.kind === 'fertilize_conversion') - Number(a.kind === 'fertilize_conversion')
-        || Number(a.source.split(',')[1]) - Number(b.source.split(',')[1])
-        || Number(a.source.split(',')[0]) - Number(b.source.split(',')[0]));
+    }).sort((a, b) => Number(a.source.split(',')[1]) - Number(b.source.split(',')[1])
+      || Number(a.source.split(',')[0]) - Number(b.source.split(',')[0]));
+    const patron = room.turn_player_id === room.host_id ? room.host_patron_name : room.guest_patron_name;
+    const greenweave = getPatronFactionIcon(patron).faction === 'Greenweave'
+      || ['Zhyr, Stitcher of the Wild', 'Alder, Gardener of Ruins', 'Alder, Steward of the Living Soil'].includes(patron);
+    // A prior effect may add markers even when there were none at the start of Dawn.
+    if (greenweave && (pending ? pending.includes('fertilize')
+      : Object.values(room.board || {}).some(node => !node?.terrain && node?.fertilize)
+        || effects.some(item => !item.suppressed && ['orchard_warden', 'expansive_ivy', 'ivy_required'].includes(item.kind)))) {
+      effects.unshift({ source: 'fertilize', kind: 'fertilize_conversion', card: { title: t('Fertilize markers') }, optional: false });
+    }
+    return effects;
   }
   function beginningPlan() {
     const board = room?.board || {};
@@ -875,13 +892,12 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         terrain: terrain.get(key), entity: entities.get(key), entanglements: [...(links.get(key) || [])],
       }]));
       if (kind === 'fertilize_conversion') {
-        const skipReason = terrain.has(source) || !fertilized.has(source) ? 'The Fertilize marker is already gone.'
-          : vigilBlocksPlacement(projectedBoard, source) ? 'Eldervine’s Vigil blocks Terrain creation here.' : '';
-        if (!skipReason) {
-          fertilized.delete(source);
-          terrain.set(source, 'Verdant');
+        const converted = [...fertilized].filter(key => !terrain.has(key) && !vigilBlocksCreation(projectedBoard, key));
+        for (const key of converted) {
+          fertilized.delete(key);
+          terrain.set(key, 'Verdant');
         }
-        plan.set(source, { options: [], target: null, valid: true, skipReason });
+        plan.set(source, { options: [], converted, valid: true });
         continue;
       }
       if (entityEffectsSuppressed(projectedBoard, source)) {
@@ -957,6 +973,24 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
           skipReason: draws ? '' : entangled ? 'The Horizon and Archive are empty.' : 'Terrain has no Route.' });
         continue;
       }
+      if (kind === 'sylvarium_dawn') {
+        const ready = eventNeighbors(source).filter(key => terrain.get(key) === 'Verdant').length === 4;
+        const options = ready ? Array.from({ length: 20 }, (_, i) => (i % 5) + ',' + Math.floor(i / 5))
+          .filter(key => !terrain.has(key) && !vigilBlocksCreation(projectedBoard, key)) : [];
+        const target = beginningTargets.get(source);
+        const valid = !options.length || options.includes(target);
+        plan.set(source, { options, target, valid, ready });
+        if (ready && valid) {
+          if (options.length) { terrain.set(target, 'Verdant'); fertilized.delete(target); }
+          if (!protectedNodes.delete(source)) { occupied.delete(source); entities.delete(source); archiveRemaining++; }
+        }
+        continue;
+      }
+      if (kind === 'agora_dawn') {
+        const neighbors = eventNeighbors(source).filter(key => ['Symbiosis', 'Vestige'].includes(entities.get(key)?.terrain));
+        plan.set(source, { options: [], valid: true, draws: reserveDraws(Number(neighbors.length >= 2)) });
+        continue;
+      }
       if (kind === 'mirrorpool_shrine') {
         const adjacentFlowEntities = eventNeighbors(source).filter(key => terrain.get(key) === 'Flow'
           && entities.get(key)?.terrain === 'Flow').length;
@@ -1013,7 +1047,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         if (fertilized.has(target)) { fertilized.delete(target); terrain.set(target, 'Verdant'); }
         else fertilized.add(target);
       }
-      const meetsDrawCondition = kind === 'expansive_ivy' && neighbors.filter(key => terrain.get(key) === 'Verdant').length >= 2;
+      const meetsDrawCondition = ['expansive_ivy', 'ivy_required'].includes(kind) && neighbors.filter(key => terrain.get(key) === 'Verdant').length >= 2;
       const draws = reserveDraws(Number(meetsDrawCondition));
       const skipReason = options.length || draws ? '' : meetsDrawCondition
         ? 'No adjacent empty Zone. The Horizon and Archive are empty.' : 'No adjacent empty Zone';
@@ -1147,6 +1181,10 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     phases.classList.toggle('is-opponent-turn', Boolean(room?.turn_player_id) && !own);
     $('game-turn-owner').textContent = !room?.turn_player_id ? t('Turn setup pending') : own ? t('Your turn') : t("Opponent's turn");
     $('game-first-turn-note').hidden = !(activeTurn && own && room.turn_number === 1 && phase === 'main');
+    const extraNote = $('game-extra-evokes');
+    extraNote.hidden = !own || phase !== 'main' || !(room?.main_extra_evokes > 0);
+    extraNote.textContent = room?.main_evocation_required ? t('Evoke an Entity before continuing.')
+      : t`Extra Entity evocations · ${room?.main_extra_evokes || 0}`;
     for (const step of root.querySelectorAll('.play-game-phase-list li')) {
       const active = Number(step.dataset.phase) === phaseIndex;
       const skipped = room?.turn_number === 1 && phaseIndex > 0 && Number(step.dataset.phase) === 0;
@@ -1159,7 +1197,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const next = $('game-next-phase');
     next.hidden = !own || phase !== 'main' || !room?.main_played_card;
     next.textContent = t('Next Phase');
-    next.disabled = !activeTurn || !own || phaseBusy || choosingEffect || Boolean(pendingFestival);
+    next.disabled = room?.main_evocation_required || !activeTurn || !own || phaseBusy || choosingEffect || Boolean(pendingFestival);
     syncDiscardBar();
     const extra = $('game-extra-draw');
     extra.hidden = !own || phase !== 'main' || Boolean(room?.main_played_card);
@@ -1587,7 +1625,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     if (skip) { beginningSkipped.add(source); beginningTargets.delete(source); beginningChoices.delete(source); beginningBrambleTargets.delete(source); beginningBrambleEvents.delete(source); }
     else beginningSkipped.delete(source);
     if (beginningTargetSource === source) beginningTargetSource = null;
-    const isSkipped = key => beginningSkipped.has(key) || Boolean(plan.get(key)?.skipReason);
+    const isSkipped = key => beginningSkipped.has(key);
     const before = beforeSource && isSkipped(beforeSource) === skip
       ? beginningOrder.indexOf(beforeSource) : -1;
     if (before >= 0) beginningOrder.splice(before, 0, source);
@@ -1712,7 +1750,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const rows = [...beginningOrder, ...suppressedSources].map(source => {
       const effect = bySource.get(source);
       const skipReason = effect.suppressed ? 'Sporebound Relay suppresses this Entity’s effect.' : plan.get(source)?.skipReason;
-      const skipped = beginningSkipped.has(source) || Boolean(skipReason);
+      const skipped = beginningSkipped.has(source) || effect.suppressed;
       const canReorder = own && !effect.suppressed;
       const row = document.createElement('li');
       row.className = `play-beginning-effect${beginningTargetSource === source ? ' is-choosing' : ''}${skipped ? ' is-skipped' : ''}`;
@@ -1722,6 +1760,18 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       title.title = localizedCardTitle(effect.card);
       if (canReorder) {
         heading.insertAdjacentHTML('beforeend', beginningIcon('grip'));
+        row.tabIndex = 0;
+        row.setAttribute('aria-label', title.textContent + ' · ' + t('Drag or use the arrow keys to change the order.'));
+        row.addEventListener('keydown', event => {
+          if (event.target !== row || phaseBusy || skipped || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+          event.preventDefault();
+          const active = beginningOrder.filter(key => !beginningSkipped.has(key));
+          const index = active.indexOf(source);
+          const next = index + (event.key === 'ArrowUp' ? -1 : 1);
+          if (!active[next]) return;
+          moveBeginningEffect(source, false, active[next < index ? next : next + 1]);
+          $('game-beginning-list').children[next]?.focus();
+        });
       }
       heading.append(title);
       const controls = document.createElement('div'); controls.className = 'play-beginning-effect-controls';
@@ -1730,6 +1780,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       const targetPrompt = {
         march_of_marshrooms: symbiosisOnly ? 'Choose an adjacent empty Vestige Terrain' : 'Choose an adjacent empty Terrain',
         efficient_grid: 'Choose a Radiance Terrain',
+        sylvarium_dawn: 'Choose an empty Zone for Wandering Sylvarium',
         solar_converter: 'Choose an adjacent Terrain',
       }[effect.kind] || 'Choose an adjacent empty Zone';
       let hoverMessage;
@@ -1737,11 +1788,15 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         hoverMessage = t(label);
         controls.append(beginningControl('skip', hoverMessage, { unavailable: effect.suppressed }));
       };
-      if (skipped) {
+      if (skipped || skipReason) {
         showUnavailable(skipReason || 'Skipped this turn');
       } else if (effect.kind === 'fertilize_conversion') {
-        controls.append(beginningControl('target', t`Create Verdant Terrain at ${formatNodeCoordinates(source)}`, { target: source }));
-      } else if (effect.kind === 'garden_shared_roots' || effect.kind === 'mirrorpool_shrine') {
+        const converted = plan.get(source).converted;
+        const summary = converted.length ? converted.map(key => formatNodeCoordinates(key)).join(', ') : t('No markers at this step');
+        controls.append(beginningControl('target', summary, { count: converted.length }));
+      } else if (effect.kind === 'sylvarium_dawn' && !options.length) {
+        showUnavailable(plan.get(source).ready ? 'No empty Zone. Remove this Entity.' : 'Requires 4 adjacent Verdant Terrains.');
+      } else if (['garden_shared_roots', 'mirrorpool_shrine', 'agora_dawn'].includes(effect.kind)) {
         controls.append(beginningControl('draw', t`Draw ${draws} card${draws === 1 ? '' : 's'}`, { count: draws }));
       } else if (effect.kind === 'bramble_briar') {
         if (loading) {
@@ -1841,8 +1896,8 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         clear.addEventListener('click', () => { beginningTargets.delete(source); beginningChoices.delete(source); renderBeginningEffects(); void saveBeginningPlan(); });
         controls.append(clear);
       }
-      if (!skipped && effect.kind === 'expansive_ivy' && draws) controls.append(beginningControl('draw', t('Draw 1 card'), { count: 1 }));
-      if (!skipped && (canStay || choices?.length)) {
+      if (!skipped && ['ivy_required', 'expansive_ivy'].includes(effect.kind) && draws) controls.append(beginningControl('draw', t('Draw 1 card'), { count: 1 }));
+      if (!skipped && !skipReason && (canStay || choices?.length)) {
         const selected = choices.find(option => option.value === choice);
         const icon = selected?.value || 'condition';
         if (canStay) {
@@ -1904,7 +1959,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       const showDetails = element => {
         const target = element.closest('[data-beginning-target]');
         if (target) showBeginningConnector(target, target.dataset.beginningTarget, true);
-        else showBeginningConnector(row, source, effect.kind === 'fertilize_conversion');
+        else if (effect.kind !== 'fertilize_conversion') showBeginningConnector(row, source, false);
         const description = element.closest('[data-beginning-tooltip]')?.dataset.beginningTooltip || hoverMessage;
         if (description) {
           const tooltip = $('game-beginning-tooltip');
@@ -1981,7 +2036,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const active = [], skipped = [];
     for (const entry of beginningPlanEntries(plan)) (entry.skip ? skipped : active).push(entry);
     const ordered = [...active, ...skipped];
-    const actionable = active.filter(entry => !plan.get(entry.source)?.skipReason);
+    const actionable = active;
     const through = one && actionable.length > 1 ? actionable[0].source : null;
     return { ordered, through, entries: through ? ordered.slice(0, ordered.findIndex(entry => entry.source === through) + 1) : ordered };
   }
@@ -2749,12 +2804,14 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     if (pendingFestival) return `Finish resolving ${pendingFestival.card.title} first.`;
     if (phaseBusy) return 'Wait for the current action to finish.';
     if (card.card_type === 'Entity') {
-      if (room.main_played_entity) return 'You have already played an Entity this turn.';
+      if (!canEvokeEntity()) return 'No Entity plays remain this turn.';
       const hasTarget = Array.from($('game-board').children).some(cell => cell.dataset.key
         && legalEntityAction(card, room?.board?.[cell.dataset.key], cell.dataset.key));
       return hasTarget ? ''
+        : room.main_played_entity || room.main_evocation_required ? 'No legal placement. Extra evocations cannot be used to Shape.'
         : 'There is no matching unoccupied Terrain or legal empty space to Shape.';
     }
+    if (room.main_evocation_required) return 'Evoke an Entity before continuing.';
     if (card.card_type !== 'Event') return '';
     const support = eventSupport(card);
     if (!support) return unavailableEventReason(card);
@@ -3824,7 +3881,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
   }
   async function playEntity(card, handIndex, targetX, targetY) {
     if (!room || room.status !== 'active' || room.turn_player_id !== userId
-      || room.turn_phase !== 'main' || room.main_played_entity || phaseBusy || pendingFestival
+      || room.turn_phase !== 'main' || !canEvokeEntity() || phaseBusy || pendingFestival
       || !Array.isArray(gameState?.hand)) return;
     const source = `${targetX},${targetY}`;
     const action = legalEntityAction(card, room.board?.[source], source);
@@ -3894,7 +3951,9 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       'River Pact Crossing': 'this entity can be evoked only on a non-flow terrain. both patrons draw 1 card. when shaped, draw 1 card.',
     };
     const normalizedEffect = normalizedPlayEffect(card.effect);
-    const knownEntryEffect = !suppressed && entryEffects[cardRuleTitle(card.title)] === normalizedEffect;
+    const grantsEvocation = (card.title === 'Confluence' && normalizedEffect === 'when placed: you may evoke 1 additional entity this turn. when shaped: draw 1 card.')
+      || (card.title === 'The High Seas' && normalizedEffect === 'you may evoke 1 additional entity each turn. when shaped: draw 1 card.');
+    const knownEntryEffect = !suppressed && (grantsEvocation || entryEffects[cardRuleTitle(card.title)] === normalizedEffect);
     const hasOngoingEffect = suppressed || passiveEntityKind(card) || beginningEffectKind(card) || (card.title === 'Depthcloak' && entityEffectKind(card, 'shape') === 'protect_any')
       || (card.title === "Nautilus's Thought" && normalizedEffect === 'while this entity is on symbiosis terrain, it counts as 2 symbiosis entities toward your dreamwardens vision.');
     const kupalaNight = !suppressed && action === 'place' && card.title === 'Kupala Night'
@@ -3975,7 +4034,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       if (expected === epoch && room?.id === roomId) eventNotice(reclamationNotice || (result?.action === 'create_place'
         ? t`${result?.title || card.title} created ${terrainLabel(result?.terrain || card.terrain)} Terrain and landed on it at ${placementCoordinates}.`
         : result?.action === 'shape'
-          ? knownEntryEffect && card.title === 'River Pact Crossing'
+          ? knownEntryEffect && (card.title === 'River Pact Crossing' || grantsEvocation)
             ? `${localizedCardTitle(result?.title ? result : card)} shaped ${terrainLabel(result?.terrain || entityShapeTerrain(card))} Terrain · drew ${entityDrawn} card${entityDrawn === 1 ? '' : 's'}.`
             : `${localizedCardTitle(result?.title ? result : card)} shaped ${terrainLabel(result?.terrain || entityShapeTerrain(card))} Terrain.${effectKind ? ' Shape effect resolved.' : /\bwhen shaped\b/i.test(normalizedEffect) ? ' This Shape effect is not automated yet.' : ''}`
           : kupalaNight
@@ -4913,7 +4972,8 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       && Boolean(data.conceded_by || data.victory_winner_id || data.victory_shared);
     const opponentPlacement = visible && !inLobby && room.status === 'active' && data.status === 'active'
       && data.turn_player_id !== userId && data.turn_player_id === room.turn_player_id
-      && data.turn_number === room.turn_number && !room.main_played_entity && data.main_played_entity
+      && data.turn_number === room.turn_number
+      && ((!room.main_played_entity && data.main_played_entity) || data.main_extra_used > room.main_extra_used)
       && Object.entries(data.board || {}).find(([key, node]) =>
         node?.entity && !room.board?.[key]?.entity);
     if (opponentPlacement && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
