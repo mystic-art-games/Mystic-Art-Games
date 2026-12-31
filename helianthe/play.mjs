@@ -1,9 +1,9 @@
 import { cardRuleTitle } from './card-rule-titles.mjs';
-import { t, translateMarkup } from './i18n.mjs?v=aurelia-base-1';
+import { t, translateMarkup } from './i18n.mjs?v=costs-1';
 import { localizedCardTitle } from './card-localization.mjs?v=aurelia-base-1';
 import { normalizedPlayEffect, terrainLabel, cardEffectLabel, routeLabel } from './terrain-labels.mjs';
-import { extendedEventRules, extendedKinds, extendedEventStep } from './play-extended-events.mjs?v=polish-card-fields-1';
-import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=locales-1';
+import { extendedEventRules, extendedKinds, extendedEventStep } from './play-extended-events.mjs?v=costs-1';
+import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=costs-1';
 import { entityEffectsSuppressed, passiveEntityKind, vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
 
 import { patronDisplayName } from './patrons.mjs?v=aurelia-base-1';
@@ -374,6 +374,9 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     'Festival of New Canopies': ['draw 2 cards, then discard 1 card.', 'draw_two_discard_one', ''],
   };
   const printedEventEffects = {
+    'Solar Bombardment': [['spend 1 lumen to remove an entity or terrain adjacent to a radiance terrain.', 'solar_cost', 'Radiance Terrain with a Lumen']],
+    'Spark of Invention': [['discard 1 card to reclaim an event from your archive to your hand.', 'spark_discard_recall', '']],
+    'Sunken Archive': [['discard 1 card to reclaim an entity from your archive to your hand.', 'sunken_archive', '']],
     'Dematerialize': [['choose an unprotected entity in the world and trigger its "when place" effect. then remove it.', 'dematerialize', 'an unprotected Entity']],
     'Festival of New Canopies': [['draw 2 cards. discard 2 cards.', 'draw_two_discard_two', '']],
     'Spark of Invention': [['reclaim an event from archive to your hand.', 'recall_event', '']],
@@ -397,6 +400,8 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
   function eventSupport(card) {
     if (card?.card_type === 'Event' && !String(card.effect || '').trim()) return ['', 'none', ''];
     const effect = normalizedPlayEffect(card?.effect);
+    const current = extendedEventRules[card?.title];
+    if (current?.[0] === effect) return current;
     const rule = eventEffects[cardRuleTitle(card?.title)];
     if (rule?.[0] === effect) return rule;
     return printedEventEffects[cardRuleTitle(card?.title)]?.find(([text]) => text === effect)
@@ -713,7 +718,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     if (kind === 'tangle') return eventNeighbors(key).filter(k => board[k]?.terrain === 'Verdant').length >= 2;
     if (kind === 'accord') return node?.terrain === 'Symbiosis';
     if (kind === 'reconfigure') return Boolean(node?.terrain && !node.entity);
-    if (kind === 'fertile_rain') return node?.terrain === 'Verdant' && Boolean(node.entity);
+    if (kind === 'fertile_rain') return node?.terrain === 'Verdant' && Boolean(node.entity) && !node.protected;
     if (kind === 'fertilize_two' || kind === 'fertilize_draw') return !node?.terrain && !vigilBlocksFertilize(board, key);
     if (kind === 'fertilize_existing_draw') return !node?.terrain && Boolean(node?.fertilize) && !vigilBlocksCreation(board, key);
     if (!node?.terrain) return false;
@@ -2755,12 +2760,14 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const board = room?.board || {};
     if (['lumen_draw', 'fertilize_draw', 'protect_radiance_draw', 'restore_radiance_draw', 'restore_draw', 'seed_caravan'].includes(kind)) return '';
     if (extendedKinds.has(kind)) {
-      if (['reclamation_pulse', 'terrestrial_reorientation'].includes(kind)) return '';
+      if (kind === 'terrestrial_reorientation') return '';
       const step = extendedEventStep(kind, [], {
         board, archive: gameState?.archive, hand: gameState?.hand, eventIndex: handIndex,
       });
       const recall = ['spark_discard_recall', 'sunken_archive'].includes(kind);
       if ((step && !step.options.length) || (recall && !step)) {
+        if (['biodeconstruction', 'compost_front', 'reclamation_pulse', 'regrow', 'glade_surveyor', 'fertile_rain_any', 'solar_cost'].includes(kind)
+          || (recall && step)) return 'You cannot pay the full cost of this Event.';
         return kind === 'lilac_overgrowth' ? 'Guided Succession needs an Entity adjacent to two Verdant Terrain cards.'
           : 'There is no legal target for this Event.';
       }
@@ -3557,7 +3564,6 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
   async function continueExtendedEvent(event) {
     const step = extendedEventStep(event.rule[1], event.selected, {
       board: room?.board || {}, archive: gameState?.archive || [], hand: gameState?.hand || [], eventIndex: event.handIndex,
-      playerId: userId,
     });
     const requiredEntanglementTargets = { shared_canal_gathering: 2, hyphae: 2, terrestrial_reorientation: 3 }[event.rule[1]] || 0;
     if (event.selected.length > 0 && event.selected.length < requiredEntanglementTargets && !step?.options.length) {
@@ -3721,8 +3727,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         return;
       }
       if (rule[1] === 'greenway' || rule[1] === 'fertile_rain') {
-        const nextKeys = rule[1] === 'fertile_rain' && node?.protected ? []
-          : eventNeighbors(key).filter(k => !room.board?.[k]?.terrain && !vigilBlocksCreation(room.board, k));
+        const nextKeys = eventNeighbors(key).filter(k => !room.board?.[k]?.terrain && !vigilBlocksCreation(room.board, k));
         if (nextKeys.length) {
           pendingEvent = { card, handIndex, rule, origin: [targetX, targetY], nextKeys, targets: [] };
           syncEventTargets();

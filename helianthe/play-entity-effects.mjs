@@ -1,5 +1,5 @@
 import { cardRuleTitle } from './card-rule-titles.mjs';
-import { t } from './i18n.mjs?v=1';
+import { t } from './i18n.mjs?v=costs-1';
 import { canEntangle } from './play-flow-network.mjs';
 import { normalizedPlayEffect, terrainLabel } from './terrain-labels.mjs';
 import { vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
@@ -51,9 +51,9 @@ export function entityEffectStep(kind, board, source, choices, archive = []) {
   });
   switch (kind) {
     case 'through_fire_reborn': {
-      const canSacrifice = key => node(key).terrain === 'Verdant' && !node(key).protected;
+      const canSacrifice = key => key !== source && isEmptyTerrain(node(key)) && node(key).terrain === 'Verdant' && !node(key).protected;
       if (!('sacrifice' in choices) && boardKeys.some(canSacrifice)) {
-        return cell('Choose Verdant Terrain to sacrifice, or Fertilize 1', 'sacrifice', canSacrifice, true);
+        return cell('Choose an empty, unprotected Verdant Terrain to sacrifice, or Fertilize 1', 'sacrifice', canSacrifice, true);
       }
       const fields = choices.sacrifice ? ['target', 'second', 'third'] : ['target'];
       const field = fields.find(name => !choices[name]);
@@ -119,8 +119,9 @@ export function entityEffectStep(kind, board, source, choices, archive = []) {
         .map(card => [card.id, card.title]));
       const options = [...entities].map(([value, label]) => ({ label, value }));
       if (!options.length) return null;
-      if (!choices.target) return cell('Choose a Flow Entity to Remove', 'target', key => key === source || node(key).entity?.terrain === 'Flow');
-      if (choices.recall || node(choices.target).protected) return null;
+      if (!choices.target) return cell('Choose an unprotected Flow Entity to Remove', 'target',
+        key => !node(key).protected && (key === source || node(key).entity?.terrain === 'Flow'));
+      if (choices.recall) return null;
       return { label: t('Choose an Entity to Reclaim from your Archive'), field: 'recall', options };
     }
     case 'relocate_protection':

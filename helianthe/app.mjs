@@ -1,4 +1,4 @@
-import { createLanguagePicker, initLanguage, language, t } from './i18n.mjs?v=aurelia-base-1';
+import { createLanguagePicker, initLanguage, language, t } from './i18n.mjs?v=costs-1';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
 import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=rarity-1';
 import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=aurelia-base-1';
@@ -7,7 +7,7 @@ import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, 
 import { CARD_TAGS, normalizeCardTags, seedTagsForCard, tagLabel } from './card-tags.mjs?v=aurelia-base-1';
 import { localizedCardEffect, localizedCardTitle, matchesCardTitle, formatPolishCardTitle, polishCardTitle, polishCardEffect, polishRouteEffect, polishPlacedTiming, capitalizePolishGameTerms, setCardTranslationSources } from './card-localization.mjs?v=aurelia-base-1';
 import { terrainLabel, cardEffectLabel, phaseLabels, conciseTargets } from './terrain-labels.mjs';
-import { createPlayView } from './play.mjs?v=aurelia-base-1';
+import { createPlayView } from './play.mjs?v=costs-1';
 import { createBoard } from './board.mjs';
 
 initLanguage(document.querySelector('#site-language'));
@@ -4633,7 +4633,7 @@ function alignDeckSummaryWithPreviews() {
 for (const trigger of document.querySelectorAll('.card-field-pickers > [popovertarget]')) {
   initializePickerMenu(trigger, trigger.popoverTargetElement, trigger.parentElement);
 }
-import { setupGlossary } from './glossary.mjs?v=aurelia-base-1';
+import { setupGlossary } from './glossary.mjs?v=costs-1';
 
 function initRules() {
   const details = $('#rules-details');
