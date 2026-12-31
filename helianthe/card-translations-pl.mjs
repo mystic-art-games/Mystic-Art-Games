@@ -40,13 +40,14 @@ export const polishCards = [
   ["Radiant Lock","Promienna Blokada","Put a Shield counter on terrain under this Entity.","Umieść znacznik Ochrony na Terenie pod tym Ogniwem."],
   ["Radiant Protector","Promienny Obrońca","If an Entity or Terrain adjacent to This Entity would be removed, remove This Entity and put a Shield Counter on that Terrain or Terrain that Entity is placed on.","Jeśli sąsiadująca z tym Ogniwem karta Ogniwa lub Teren miałyby zostać usunięte, usuń to Ogniwo i umieść znacznik Ochrony na zagrożonym Terenie albo na Terenie pod zagrożoną kartą Ogniwa."],
   ["Radiantide","Świetlisty Przypływ"],
-  ["Raincatcher Terraces","Tarasy Deszczowe"],
+  ["Raincatcher Terraces","Tarasy Deszczołapów","Remove a Terrain or Entity adjacent to a Flow Terrain.","Usuń Teren lub Ogniwo sąsiadujące z Terenem Przepływu."],
   ["River Pact Crossing","Przeprawa Paktu Rzeki","This Entity can be evoked only on a non-Flow Terrain. Both Patrons draw 1 card.\n\nWhen shaped, look at the top 4 cards from Horizon. Put 1 of them into your hand. Then, discard 1 card.","To Ogniwo można wywołać tylko na Terenie innym niż Przepływ. Obaj Patroni dobierają po 1 karcie.\n\nKształtowanie: Obejrzyj 4 karty z wierzchu Horyzontu. Weź 1 z nich na rękę, a następnie odrzuć 1 kartę."],
   ["Seedbank Pavilion","Pawilon Banku Nasion"],
   ["Seedlight Grove","Gaj Siewnego Światła"],
-  ["Sludge Bath","Błotna Kąpiel","Remove adjacent Entity.\n\nWhen shaped, affect with Crisis a Terrain.","Usuń sąsiednią kartę Ogniwa.\n\nKształtowanie: Nałóż Kryzys na Teren."],
+  ["Sludge Bath","Zagłuszacz Pamięci","When Placed: Remove an adjacent Terrain or Entity.\nWhen Shaped: Remove a Terrain or Entity adjacent to the newly created Terrain.","Umieszczenie: Usuń sąsiedni Teren lub Ogniwo.\nKształtowanie: Usuń Teren lub Ogniwo sąsiadujące z utworzonym Terenem."],
   ["Solar Commons","Wspólnota Słoneczna","Draw 1 card.","Dobierz 1 kartę."],
-  ["Solar Converter","Konwerter Słoneczny","Dawn: You may consume 2 Lumens from the Terrain under this Entity to protect an adjacent Terrain or apply Crisis to it.","Świt: Możesz zużyć 2 Lumeny z Terenu pod tym Ogniwem, aby ochronić sąsiedni Teren albo nałożyć na niego Kryzys."],
+  ["Nautilus Thought","Protokół Nautilusa","Choose a Flow group. Protect a Terrain in that group. If the group contains at least 4 Terrains, draw 1 card.","Wybierz grupę Przepływu. Ochroń Teren w tej grupie. Jeśli grupa zawiera co najmniej 4 Tereny, dobierz 1 kartę."],
+  ["Solar Converter","Działo Heliotermiczne","Generate X Lumens, where X is the number of other Radiance Entities that are not adjacent to a Radiance Terrain.","Wytwórz X Lumenów, gdzie X to liczba innych Ogniw Blasku, które nie sąsiadują z Terenem Blasku."],
   ["Sporebound Relay","Przekaźnik Zarodnikowy","Other Entities on non-Flow Terrain connected by a Route to the same Flow group as this Entity's Terrain have no effects.","Inne karty Ogniwa na Terenach innych niż Przepływ, połączonych Szlakiem z tą samą grupą Przepływu co Teren pod tym Ogniwem, tracą swoje efekty."],
   ["Suncoil Fields","Pola Słonecznych Cewek"],
   ["Sunken Memory Vault","Zatopiony Skarbiec Pamięci"],
@@ -100,7 +101,7 @@ export const polishCards = [
   ["Gene Caravan","Karawana Genetyczna","Put a Fertilize Counter on a fertilized Zone, after that Draw a Card.","Połóż znacznik Użyźnienia w użyźnionej Strefie. Następnie dobierz 1 kartę."],
   ["Shared Canal Gathering","Zgromadzenie nad Wspólnym Kanałem","Create a Route from an empty Flow Terrain.","Wytycz Szlak z pustego Terenu Przepływu."],
   ["Skyfire","Ogień z Nieba","Remove two adjacent Entities from two different Patrons.","Usuń dwie sąsiednie karty Ogniwa należące do różnych Patronów."],
-  ["Solar Bombardment","Bombardowanie Słoneczne","Put a Crisis Counter on Target Terrain.\nIf that would be the second Crisis Counter on that Terrain, Remove it and the Entity on it.","Umieść znacznik Kryzysu na wybranym Terenie.\nJeśli byłby to drugi znacznik Kryzysu na tym Terenie, usuń go wraz z kartą Ogniwa, która się na nim znajduje."],
+  ["Solar Bombardment","Bombardowanie Słoneczne","Consume 1 Lumen to remove an Entity or Terrain adjacent to a Radiance Terrain.","Zużyj 1 Lumen, aby usunąć Ogniwo lub Teren sąsiadujące z Terenem Blasku."],
   ["Spark of Invention","Iskra Wynalazku","Discard 1 card to reclaim an Event from the Archive to your hand.","Odrzuć 1 kartę, aby odzyskać Wydarzenie z Archiwum na rękę."],
   ["Static Insulation","Izolacja Elektrostatyczna","Protect a Terrain.","Ochroń Teren."],
   ["Stewards’ Repair Protocols","Protokoły Naprawcze Opiekunów"],
@@ -157,8 +158,8 @@ export const polishPatronCredos = {
 export const polishPatronRules = {
   "Win immediately when all 20 spaces of the 4 × 5 board contain Terrain of any type and no Verdant Terrain is in Crisis.": "Wygrywasz od razu, gdy wszystkie 20 pól planszy 4 × 5 zawiera Teren dowolnego typu, a żaden Teren Zieleni nie jest w kryzysie.",
   "Win immediately when all 20 Zones in the Land are filled with any Terrains. Verdant Terrains can't be affected with Crisis.": "Wygrywasz od razu, gdy wszystkie 20 Stref Krainy zawiera Teren dowolnego typu. Na Tereny Zieleni nie można nakładać Kryzysu.",
-  "Once per turn, after a Vestige Terrain is shaped or freed from Crisis, draw 1 card, then discard 1 card.": "Raz na turę, po ukształtowaniu Terenu Dziedzictwa lub usunięciu z niego Kryzysu, dobierz 1 kartę, a następnie odrzuć 1 kartę.",
-  "Once per turn, after a Radiance Terrain is shaped or freed from Crisis, generate 1 Lumen on it if it has fewer than 5, or draw 1 card instead.": "Raz na turę, po ukształtowaniu Terenu Blasku lub usunięciu z niego Kryzysu, wytwórz na nim 1 Lumen, jeśli ma ich mniej niż 5, albo dobierz w zamian 1 kartę."
+  "Once per turn, after a Vestige Terrain is shaped, draw 1 card, then discard 1 card.": "Raz na turę, po ukształtowaniu Terenu Dziedzictwa, dobierz 1 kartę, a następnie odrzuć 1 kartę.",
+  "Once per turn, after a Radiance Terrain is shaped, generate 1 Lumen on it if it has fewer than 5, or draw 1 card instead.": "Raz na turę, po ukształtowaniu Terenu Blasku, wytwórz na nim 1 Lumen, jeśli ma ich mniej niż 5, albo dobierz w zamian 1 kartę."
 };
 
 export const polishFriendPatronEpithets = {

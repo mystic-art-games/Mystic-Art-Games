@@ -1,13 +1,13 @@
 import { cardRuleTitle } from './card-rule-titles.mjs';
-import { t, translateMarkup } from './i18n.mjs?v=shared-land-1';
-import { localizedCardTitle } from './card-localization.mjs?v=shared-land-1';
+import { t, translateMarkup } from './i18n.mjs?v=aurelia-base-1';
+import { localizedCardTitle } from './card-localization.mjs?v=aurelia-base-1';
 import { normalizedPlayEffect, terrainLabel, cardEffectLabel, routeLabel } from './terrain-labels.mjs';
 import { extendedEventRules, extendedKinds, extendedEventStep } from './play-extended-events.mjs?v=polish-card-fields-1';
 import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=locales-1';
 import { entityEffectsSuppressed, passiveEntityKind, vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
 
-import { patronDisplayName } from './patrons.mjs?v=polish-card-fields-1';
-import { showArtworkSpinner } from './card-renderer.mjs?v=polish-card-fields-1';
+import { patronDisplayName } from './patrons.mjs?v=aurelia-base-1';
+import { showArtworkSpinner } from './card-renderer.mjs?v=aurelia-base-1';
 
 const terrainFullArtUrl = terrain => new URL(`./assets/Terrain_${terrain}_Full_Art.png`, import.meta.url).href;
 const defaultTableName = hostName => `${Array.from(String(hostName ?? '').trim() || 'Player').slice(0, 52).join("")}'s Table`;
@@ -929,7 +929,6 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
           if (kind === 'efficient_grid') {
             const count = lumens.get(target) || 0;
             lumens.set(target, Math.min(5, count + 1));
-            if (count >= 5 && !protectedNodes.delete(target)) crisisNodes.add(target);
           } else {
             lumens.set(source, lumens.get(source) - 2);
             if (choice === 'crisis') {

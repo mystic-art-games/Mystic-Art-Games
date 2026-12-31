@@ -1,11 +1,11 @@
 export const FACTION_VISIONS = {
-  Greenweave: "All 20 Zones in the Land contain Terrain of any type, and no Verdant Terrain is in Crisis.",
-  Brightworks: "There are at least 15 Lumens in total on Radiance Terrains free from Crisis.",
-  Dreamwardens: "You control at least 8 Vestige Entities on Terrains free from Crisis.",
-  Flowbound: "A Flow group free from Crisis contains at least 5 Routes.",
+  Greenweave: "All 20 Zones in the Land contain Terrain of any type.",
+  Brightworks: "There are at least 15 Lumens in total on Radiance Terrains.",
+  Dreamwardens: "You control at least 8 Vestige Entities.",
+  Flowbound: "A Flow group contains at least 5 Routes.",
 };
 
-export const PATRON_RULES_REVISION = 'shared-land';
+export const PATRON_RULES_REVISION = 'aurelia-base';
 
 // Replace only the scoring paragraph; retain artwork, flavor and other edits.
 export function updatePatronVision(effect, patron) {
@@ -34,9 +34,9 @@ export const PATRONS = [
   { name: 'Aeryn, Keeper of the Currents', faction: 'Flowbound', credo: 'No community should become an island.', ability: '' },
   { name: 'Kaelor, The First Spark', faction: 'Brightworks', credo: 'Stagnation is extinction in disguise.', ability: '' },
   { name: 'Lyra, Weaver of Renewal', faction: 'Dreamwardens', credo: 'Change must be woven, not forced.', ability: '' },
-  { name: 'Myrr, The Rootweaver', faction: 'Dreamwardens', credo: 'The deepest roads grow beneath us.', ability: 'Once per turn, after a Vestige Terrain is shaped or freed from Crisis, draw 1 card, then discard 1 card.' },
+  { name: 'Myrr, The Rootweaver', faction: 'Dreamwardens', credo: 'The deepest roads grow beneath us.', ability: 'Once per turn, after a Vestige Terrain is shaped, draw 1 card, then discard 1 card.' },
   { name: 'Nox, Dreamtender', faction: 'Dreamwardens', credo: 'Memory is the root of wisdom.', ability: '' },
-  { name: 'Solen, Architect of Dawn', faction: 'Brightworks', credo: 'Let the city shine without burning.', ability: 'Once per turn, after a Radiance Terrain is shaped or freed from Crisis, generate 1 Lumen on it if it has fewer than 5, or draw 1 card instead.' },
+  { name: 'Solen, Architect of Dawn', faction: 'Brightworks', credo: 'Let the city shine without burning.', ability: 'Once per turn, after a Radiance Terrain is shaped, generate 1 Lumen on it if it has fewer than 5, or draw 1 card instead.' },
   { name: 'Thalos, Tidekeeper of the Deep', faction: 'Flowbound', credo: 'Return the water cleaner than you found it.', ability: '' },
   { name: VERDANT_PATRON_NAME, faction: 'Greenweave', credo: 'Every scar can become soil.', ability: '' },
 ].map(patron => ({ ...patron, scoring: FACTION_VISIONS[patron.faction] }));
@@ -60,7 +60,7 @@ export function applyPatronOverrides(defaults, overrides, deletedIds = []) {
     const stored = overrides.get(card.id);
     if (stored?.deleted || deleted.has(card.id)) return [];
     const override = patronOverrideFields(stored);
-    if (override.effect != null && override.rules_revision !== PATRON_RULES_REVISION && (override.rules_revision !== 'flow-and-vestige' || card.patron.faction === 'Brightworks')) {
+    if (FIRST_BOX_PATRON_IDS.includes(card.id) && override.effect != null && override.rules_revision !== PATRON_RULES_REVISION) {
       override.effect = updatePatronVision(override.effect, card.patron);
     }
     return [{ ...card, ...override, title: patronDisplayName(override.title ?? card.title) }];
@@ -77,7 +77,7 @@ export function firstBoxPatronImportRows(overrides) {
       || typeof card.title !== 'string' || typeof card.effect !== 'string') {
       throw new Error(`The Chrome export must contain the complete Ready card and artwork for ${name}.`);
     }
-    if (card.rules_revision !== PATRON_RULES_REVISION && (card.rules_revision !== 'flow-and-vestige' || patron.faction === 'Brightworks')) card.effect = updatePatronVision(card.effect, patron);
+    if (card.rules_revision !== PATRON_RULES_REVISION) card.effect = updatePatronVision(card.effect, patron);
     return { ...card, patron_id, title: patronDisplayName(card.title), rules_revision: PATRON_RULES_REVISION };
   });
 }
