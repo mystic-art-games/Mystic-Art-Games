@@ -1,6 +1,6 @@
-import { language, t } from './i18n.mjs?v=add-card-label-1';
+import { language, t } from './i18n.mjs?v=shared-land-1';
 import { cardEffectLabel, polishActionLabels, polishPhaseLabels } from './terrain-labels.mjs';
-import { polishCards, polishPatronCredos, polishPatronRules, polishFriendPatronEpithets } from './card-translations-pl.mjs?v=1';
+import { polishCards, polishPatronCredos, polishPatronRules, polishFriendPatronEpithets } from './card-translations-pl.mjs?v=shared-land-1';
 
 let translationSourcesById = new Map();
 let translationSourcesByTitle = new Map();

@@ -1,11 +1,11 @@
 export const FACTION_VISIONS = {
   Greenweave: "All 20 Zones in the Land contain Terrain of any type, and no Verdant Terrain is in Crisis.",
-  Brightworks: "You control at least 15 Lumens on Terrains free from Crisis.",
+  Brightworks: "There are at least 15 Lumens in total on Radiance Terrains free from Crisis.",
   Dreamwardens: "You control at least 8 Vestige Entities on Terrains free from Crisis.",
   Flowbound: "A Flow group free from Crisis contains at least 5 Routes.",
 };
 
-export const PATRON_RULES_REVISION = 'flow-and-vestige';
+export const PATRON_RULES_REVISION = 'shared-land';
 
 // Replace only the scoring paragraph; retain artwork, flavor and other edits.
 export function updatePatronVision(effect, patron) {
@@ -60,7 +60,7 @@ export function applyPatronOverrides(defaults, overrides, deletedIds = []) {
     const stored = overrides.get(card.id);
     if (stored?.deleted || deleted.has(card.id)) return [];
     const override = patronOverrideFields(stored);
-    if (override.effect != null && override.rules_revision !== PATRON_RULES_REVISION) {
+    if (override.effect != null && override.rules_revision !== PATRON_RULES_REVISION && (override.rules_revision !== 'flow-and-vestige' || card.patron.faction === 'Brightworks')) {
       override.effect = updatePatronVision(override.effect, card.patron);
     }
     return [{ ...card, ...override, title: patronDisplayName(override.title ?? card.title) }];
@@ -77,7 +77,7 @@ export function firstBoxPatronImportRows(overrides) {
       || typeof card.title !== 'string' || typeof card.effect !== 'string') {
       throw new Error(`The Chrome export must contain the complete Ready card and artwork for ${name}.`);
     }
-    if (card.rules_revision !== PATRON_RULES_REVISION) card.effect = updatePatronVision(card.effect, patron);
+    if (card.rules_revision !== PATRON_RULES_REVISION && (card.rules_revision !== 'flow-and-vestige' || patron.faction === 'Brightworks')) card.effect = updatePatronVision(card.effect, patron);
     return { ...card, patron_id, title: patronDisplayName(card.title), rules_revision: PATRON_RULES_REVISION };
   });
 }

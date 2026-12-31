@@ -1,6 +1,6 @@
 import { cardRuleTitle } from './card-rule-titles.mjs';
-import { t, translateMarkup } from './i18n.mjs?v=1';
-import { localizedCardTitle } from './card-localization.mjs?v=polish-card-fields-1';
+import { t, translateMarkup } from './i18n.mjs?v=shared-land-1';
+import { localizedCardTitle } from './card-localization.mjs?v=shared-land-1';
 import { normalizedPlayEffect, terrainLabel, cardEffectLabel, routeLabel } from './terrain-labels.mjs';
 import { extendedEventRules, extendedKinds, extendedEventStep } from './play-extended-events.mjs?v=polish-card-fields-1';
 import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=locales-1';
@@ -2465,16 +2465,18 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
   function canAct() { return Boolean(room && userId && (room.host_id === userId || room.guest_id === userId) && room.status !== 'closed' && !busy); }
   function ownDeckId() { return room?.[`${room.host_id === userId ? 'host' : 'guest'}_deck_id`]; }
   function ownReady() { return room?.[`${room.host_id === userId ? 'host' : 'guest'}_ready`]; }
-  const mirrorMatchMessage = 'Both players selected the same Patron. Choose a different Patron to get ready.';
-  function hasMatchingPatrons(deckId) {
+  const mirrorMatchMessage = t('Choose Patrons from different factions to get ready.');
+  function hasMatchingFactions(deckId) {
     if (room?.status !== 'waiting' || !room.guest_id || !deckId) return false;
     const ownSeat = room.host_id === userId ? 'host' : 'guest';
     const otherSeat = ownSeat === 'host' ? 'guest' : 'host';
     const deckPatron = getDecks().find(deck => String(deck.id) === deckId)?.patron_name;
     const ownPatron = deckPatron || (String(ownDeckId()) === deckId ? room[`${ownSeat}_patron_name`] : '');
     const otherPatron = room[`${otherSeat}_deck_id`] && room[`${otherSeat}_patron_name`];
-    return Boolean(ownPatron?.trim() && otherPatron?.trim()
-      && ownPatron.trim().toLowerCase() === otherPatron.trim().toLowerCase());
+    if (!ownPatron?.trim() || !otherPatron?.trim()) return false;
+    if (ownPatron.trim().toLowerCase() === otherPatron.trim().toLowerCase()) return true;
+    const faction = getPatronFactionIcon(ownPatron).faction;
+    return Boolean(faction && faction !== 'Nomads' && faction === getPatronFactionIcon(otherPatron).faction);
   }
   function controls() {
     $('create').disabled = busy;
@@ -2488,7 +2490,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     $('deck-trigger').title = $('deck').title;
     if (disabled) $('deck-picker').open = false;
     deckField.classList.toggle('is-locked', deckLocked);
-    const mirror = hasMatchingPatrons($('deck').value);
+    const mirror = hasMatchingFactions($('deck').value);
     $('ready').disabled = !canAct() || deckSaveInFlight || (!deckLocked && (!$('deck').value || mirror));
     if (room?.status === 'waiting') {
       $('room-status').textContent = mirror ? mirrorMatchMessage : room.guest_id ? t("Pick your decks. The table won't play itself.") : '';
@@ -3887,7 +3889,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const hasOngoingEffect = suppressed || passiveEntityKind(card) || beginningEffectKind(card) || (card.title === 'Depthcloak' && entityEffectKind(card, 'shape') === 'protect_any')
       || (card.title === "Nautilus's Thought" && normalizedEffect === 'while this entity is on symbiosis terrain, it counts as 2 symbiosis entities toward your dreamwardens vision.');
     const kupalaNight = !suppressed && action === 'place' && card.title === 'Kupala Night'
-      && normalizedEffect === 'when placed: draw 1 card for each entanglement with flow terrain you own.';
+      && normalizedEffect.replaceAll('’', "'") === "when placed: draw 1 card for each flow terrain with at least 1 entanglement in this entity's flow group.";
     const previousHandCount = gameState.hand.length;
     const horizon = [...(gameState.horizon || [])];
     if (placesEntity && !stagesPlacement) arrivingEntityKey = source;
@@ -4380,7 +4382,6 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       }
       const flight = document.createElement('img');
       flight.className = 'play-terrain-flight';
-      flight.classList.toggle('faces-opponent', cell.classList.contains('terrain-faces-opponent'));
       flight.alt = '';
       flight.src = cell._playTerrain.fullArtUrl;
       Object.assign(flight.style, {
@@ -4421,7 +4422,6 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         flight.className = 'play-terrain-flight';
         flight.alt = '';
         flight.src = cell._playTerrain.fullArtUrl;
-        flight.classList.toggle('faces-opponent', cell.classList.contains('terrain-faces-opponent'));
         const dy = terrainExit - bounds.top + (ownTurn ? bounds.height : -bounds.height);
         terrainAnimation = animateBoardFlight(flight, bounds, [
           { transform: 'translateY(0)', opacity: 1 },
@@ -4576,7 +4576,6 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       else if (arrival) finishTerrainArrival(cell.dataset.key, arrival);
       if (node?.terrain) {
         cell.classList.add(`terrain-${node.terrain.toLowerCase()}`);
-        cell.classList.toggle('terrain-faces-opponent', Boolean(opponentId && node.owner_id === opponentId));
         cell._playTerrain = { id: `terrain:${node.terrain.toLowerCase()}`, title: node.terrain,
           card_type: 'Terrain', terrain: node.terrain, fullArtTerrain: true,
           fullArtUrl: terrainFullArtUrl(node.terrain) };
@@ -5365,7 +5364,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
   $('ready').addEventListener('click', () => {
     const deckId = $('deck').value;
     if (!ownReady() && !deckId) return message('Create a deck before getting ready.', true);
-    if (!ownReady() && hasMatchingPatrons(deckId)) return message(mirrorMatchMessage, true);
+    if (!ownReady() && hasMatchingFactions(deckId)) return message(mirrorMatchMessage, true);
     void run(async () => {
       const wasReady = ownReady();
       playTableSound(wasReady ? notReadySound : readySound);

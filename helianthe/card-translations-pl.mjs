@@ -25,7 +25,7 @@ export const polishCards = [
   ["Heliotic Discharge","Wyładowanie Słoneczne","Duplicate Solar counters on one adjacent Radiance terrain.","Podwój liczbę znaczników słonecznych na jednym sąsiednim Terenie Blasku."],
   ["Mycorrhizal Node","Węzeł Mikoryzowy","Fertilize 1 for each adjacent Verdant Terrain.","Użyźnij 1 za każdy sąsiedni Teren Zieleni."],
   ["Impulse Transmittion","Przesył Impulsów","Choose two Radiance Terrains. Relocate Radiance counters between them as you like.","Wybierz dwa Tereny Blasku. Przenieś pomiędzy nimi dowolną liczbę znaczników Blasku."],
-  ["Kupala Night","Noc Kupały","When Placed: Draw 1 card for each Route with Flow Terrain you own.","Umieszczenie: Dobierz 1 kartę za każdy Szlak z należącym do Ciebie Terenem Przepływu."],
+  ["Kupala Night","Noc Kupały","When Placed: Draw 1 card for each Flow Terrain with at least 1 Route in this Entity\u2019s Flow group.","Umieszczenie: Dobierz 1 kartę za każdy Teren Przepływu ze Szlakiem w grupie Przepływu tego Ogniwa."],
   ["Lanternhollow","Latarniana Kotlina","When Placed: Create a Route from the Terrain under this Entity.","Umieszczenie: Wytycz Szlak z Terenu pod tym Ogniwem."],
   ["Lumen Workshop District","Dzielnica Warsztatów Lumenowych","Create Radiance Terrain, then place this Entity there.","Utwórz Teren Blasku, a następnie umieść na nim to Ogniwo."],
   ["March of Mushrooms","Marsz Grzybów","Dawn: You may move this Entity to an adjacent empty Terrain. Then you may create a Route from the Terrain under this Entity, even if it did not move.","Świt: Możesz przenieść to Ogniwo na sąsiedni pusty Teren. Następnie możesz wytyczyć Szlak z Terenu pod tym Ogniwem, nawet jeśli się nie przemieściło."],
