@@ -1,4 +1,4 @@
-import { createLanguagePicker, initLanguage, language, t } from './i18n.mjs?v=shared-land-1';
+import { createLanguagePicker, initLanguage, language, t } from './i18n.mjs?v=aurelia-world-1';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
 import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=rarity-1';
 import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=black-effects-1';
@@ -124,6 +124,49 @@ for (const element of document.querySelectorAll('#rules-view [data-faction-visio
   element.textContent = t(FACTION_VISIONS[element.dataset.factionVision]);
 }
 
+function renderPatronStories() {
+  const gallery = $('.patron-gallery');
+  const stories = {
+    Greenweave: t('A harvest tells the story of a whole community, from the hands that restored the soil to those that gathered the grain.'),
+    Brightworks: t('Every light in Aurelia draws power from somewhere. Behind the promise of progress lies a question about its cost.'),
+    Flowbound: t('The docks bring distant villages together. Whoever manages them has a hand in the lives of people on both shores.'),
+    Dreamwardens: t('A skill survives when one person takes the time to teach another. That bond is a living part of Aurelia’s heritage.'),
+  };
+  gallery.replaceChildren();
+  for (const [faction, story] of Object.entries(stories)) {
+    const card = patronCards.find(item => FIRST_BOX_PATRON_IDS.includes(item.id) && item.patron.faction === faction);
+    if (!card) continue;
+    const entry = $('#patron-story').content.firstElementChild.cloneNode(true);
+    const title = localizedCardTitle(card);
+    entry.querySelector('h2').textContent = title;
+    entry.querySelector('.patron-community').textContent = t(faction);
+    entry.querySelector('p').textContent = story;
+    const credo = localizedCardEffect(card).match(/^(?:Credo|Coredo):[ \t]*(.+)$/m)?.[1];
+    if (credo) entry.querySelector('blockquote').textContent = credo;
+    else entry.querySelector('blockquote').remove();
+    const portrait = entry.querySelector('img');
+    portrait.src = getPatronFactionIcon(card.patron.name).src;
+    if (card.artwork_id) {
+      getArtworkUrl(card.artwork_id).then(url => {
+        portrait.src = url;
+        portrait.classList.add('has-portrait');
+      }).catch(() => { /* Keep the faction emblem when artwork is unavailable. */ });
+    }
+    const button = entry.querySelector('button');
+    button.textContent = t('View card');
+    button.setAttribute('aria-label', button.textContent + ' · ' + title);
+    button.addEventListener('click', () => {
+      showTab('cards');
+      $('#card-search').value = '';
+      clearCardFilters('card');
+      renderCardList();
+      selectCardFromList(card);
+      scrollToCardRow(card.id);
+    });
+    gallery.append(entry);
+  }
+}
+
 function readLegacyPatronData(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
   catch { return fallback; }
@@ -152,6 +195,7 @@ function refreshPatronCards() {
     patronCards = applyPatronOverrides(defaultPatronCards, overrides, Array.isArray(deleted) ? deleted : []);
   }
   renderFactionVisions();
+  if (!$('#patrons-view').hidden) renderPatronStories();
   updatePatronImportButton();
 }
 
@@ -930,8 +974,8 @@ const board = createBoard($('#board-view'), {
   listDeckCards: id => api.listDeckCards(id),
   getArtworkUrl, renderCard, openCardEditor,
 });
-const TAB_NAMES = ['about', 'rules', 'factions', 'glossary', 'ideas', 'cards', 'decks', 'board', 'play', 'profiles', 'get-the-game'];
-const ABOUT_TAB_NAMES = ['about', 'rules', 'factions', 'glossary', 'ideas'];
+const ABOUT_TAB_NAMES = [...document.querySelectorAll('[data-about-tab]')].map(tab => tab.dataset.aboutTab);
+const TAB_NAMES = [...ABOUT_TAB_NAMES, 'cards', 'decks', 'board', 'play', 'profiles', 'get-the-game'];
 function requestedDeck() {
   const url = new URL(window.location.href);
   if (url.hash.startsWith('#decks?')) {
@@ -975,7 +1019,6 @@ function requestedTab() {
   const legacyTab = url.hash.slice(1).toLowerCase();
   const pathTab = url.pathname.match(/^\/helianthe\/([^/]+)\/?$/)?.[1];
   const name = legacyTab || pathTab || (url.searchParams.has('room') ? 'play' : 'about');
-  if (name === 'patrons') return 'cards';
   if (name === 'rules-glossary') return 'glossary';
   return TAB_NAMES.includes(name) ? name : 'about';
 }
@@ -1003,7 +1046,13 @@ function showTab(name, { updateUrl = true } = {}) {
     tab.setAttribute('aria-selected', String(active));
     tab.tabIndex = active ? 0 : -1;
   }
-  $('.about-content').scrollTop = 0;
+  if (name === 'patrons') renderPatronStories();
+  if (inAbout) {
+    const selected = $('[data-about-tab][aria-selected="true"]');
+    selected.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const content = document.querySelector('#' + name + '-view .about-content');
+    if (content) content.scrollTop = 0;
+  }
   window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   if (updateUrl) {
     const url = new URL(window.location.href);
@@ -3488,7 +3537,7 @@ for (const button of document.querySelectorAll('[data-scroll-target]')) {
 window.addEventListener('hashchange', () => {
   const tab = requestedTab();
   const hash = window.location.hash.slice(1).toLowerCase();
-  const legacyTab = TAB_NAMES.includes(hash) || hash === 'patrons' || hash === 'rules-glossary';
+  const legacyTab = TAB_NAMES.includes(hash) || hash === 'rules-glossary';
   showTab(tab, { updateUrl: legacyTab });
   if (tab === 'decks' && !legacyTab) {
     void selectDeckFromUrl({ updateUrl: false }).catch(error => status(error.message, true));

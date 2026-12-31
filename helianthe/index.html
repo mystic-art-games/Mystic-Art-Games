@@ -26,12 +26,12 @@
   <link rel="apple-touch-icon" href="../images/helianthe-logo.png?v=helianthe-logo-1">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>Helianthe</title>
-  <link rel="stylesheet" href="./style.css?v=rarity-1">
+  <link rel="stylesheet" href="./style.css?v=aurelia-world-1">
   <link rel="stylesheet" href="./play.css?v=shared-land-1">
   <link rel="stylesheet" href="./board.css">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
-    import('./app.mjs?v=shared-land-1').catch(error => {
+    import('./app.mjs?v=aurelia-world-1').catch(error => {
       document.querySelector('#startup-error').hidden = false;
       console.error('Helianthe could not start.', error);
     });
@@ -475,8 +475,10 @@
   <main id="about-section" class="about-hub" hidden>
     <div class="about-subtabs" role="tablist" aria-label="About Helianthe sections">
       <button id="about-overview-tab" type="button" role="tab" data-about-tab="about" aria-controls="about-view" aria-selected="true">Overview</button>
-      <button id="about-rules-tab" type="button" role="tab" data-about-tab="rules" aria-controls="rules-view" aria-selected="false" tabindex="-1">Rules</button>
+      <button id="about-world-tab" type="button" role="tab" data-about-tab="world" aria-controls="world-view" aria-selected="false" tabindex="-1">World and story</button>
       <button id="about-factions-tab" type="button" role="tab" data-about-tab="factions" aria-controls="factions-view" aria-selected="false" tabindex="-1">Factions</button>
+      <button id="about-patrons-tab" type="button" role="tab" data-about-tab="patrons" aria-controls="patrons-view" aria-selected="false" tabindex="-1">Patrons</button>
+      <button id="about-rules-tab" type="button" role="tab" data-about-tab="rules" aria-controls="rules-view" aria-selected="false" tabindex="-1">Rules</button>
       <button id="about-glossary-tab" type="button" role="tab" data-about-tab="glossary" aria-controls="glossary-view" aria-selected="false" tabindex="-1">Glossary</button>
       <button id="about-ideas-tab" type="button" role="tab" data-about-tab="ideas" aria-controls="ideas-view" aria-selected="false" tabindex="-1">Ideas</button>
     </div>
@@ -496,6 +498,57 @@
           </div>
         </div>
         <div class="art-scroll-rail" aria-hidden="true"><button class="art-scroll-thumb" type="button" tabindex="-1"></button></div>
+      </div>
+    </section>
+  </section>
+  <section id="world-view" class="about-workspace guide-workspace" role="tabpanel" aria-labelledby="about-world-tab" hidden>
+    <section class="panel about-panel guide-panel">
+      <div class="art-scroll-wrap about-scroll-wrap">
+        <article class="about-content world-story" tabindex="0">
+          <header class="guide-intro">
+            <h1>Aurelia</h1>
+            <p>Aurelia lies on Earth in the near future. Through decades of climate upheaval, water determined where people could settle and what they could grow. Now the rivers are returning to their old courses. Who gets to decide what happens along their banks?</p>
+          </header>
+          <img class="world-landscape" src="./assets/about-entities/art/Confluence.jpg" alt="Two rivers meet below a settlement surrounded by waterfalls." loading="lazy">
+          <section class="guide-section">
+            <h2>Room for a wetland and a landing</h2>
+            <p>A wider quay would make it easier to load seedlings bound for villages across the river. But every stretch of bank paved over leaves less room for the wetland that holds water through a drought.</p>
+            <p>The families who need the ferry also depend on the wetland. Where would you put the last stone of the quay?</p>
+          </section>
+          <section class="guide-section">
+            <h2>Helianthus</h2>
+            <p>The sun-loving plant at the heart of Helianthe stands for a hope shared by all four factions. A settlement can help the ecosystem around it recover. You can see it when young fish find shelter again among the reeds people have planted in the shallows.</p>
+          </section>
+          <div class="info-actions">
+            <button type="button" data-open-tab="factions">Explore faction visions</button>
+            <button type="button" data-open-tab="patrons">Meet the Patrons</button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </section>
+  <section id="patrons-view" class="about-workspace guide-workspace" role="tabpanel" aria-labelledby="about-patrons-tab" hidden>
+    <section class="panel about-panel guide-panel">
+      <div class="art-scroll-wrap about-scroll-wrap">
+        <div class="about-content" tabindex="0">
+          <header class="guide-intro">
+            <h1>Patrons</h1>
+            <p>In Visions of Aurelia, you see the future through the eyes of one of four Patrons. Each speaks for a faction. Their own words reveal what matters most to them.</p>
+          </header>
+          <div class="patron-gallery"></div>
+          <template id="patron-story">
+            <article class="faction-card patron-story">
+              <img alt="">
+              <div>
+                <span class="patron-community"></span>
+                <h2></h2>
+                <blockquote></blockquote>
+                <p></p>
+                <button type="button"></button>
+              </div>
+            </article>
+          </template>
+        </div>
       </div>
     </section>
   </section>
@@ -617,7 +670,7 @@
     <section class="panel about-panel guide-panel">
       <div class="art-scroll-wrap about-scroll-wrap">
         <div class="about-content">
-          <header class="guide-intro"><h1>Factions</h1><p>As Aurelia recovers from decades of climate upheaval, its people face a choice. What should they build first on a riverbank coming back to life? A wetland, a solar workshop, a ferry landing or a place to share stories? Each Patron has a different answer, and they all have the same stretch of land to work with.</p></header>
+          <header class="guide-intro"><h1>Factions</h1><p>What should the people of Aurelia restore first? Each faction has its own answer. A single riverbank can shelter wildlife, power a workshop, connect villages and bring generations together.</p></header>
           <div class="faction-grid">
             <article class="faction-card faction-verdant"><div class="faction-card-head"><img class="faction-logo" src="./assets/Faction_Verdant.png?v=small-icons" alt=""><div><h2>Greenweave</h2><span class="faction-terrain">Verdant</span></div></div><p>Greenweave cares for ecosystems so they can sustain life through increasingly long droughts. They protect wetlands, improve soil health, and diversify crops so the land can keep feeding people and sheltering other species.</p><h3>Vision</h3><p class="faction-vision" data-faction-vision="Greenweave"></p><h3>Card identity</h3><ul class="faction-traits"><li>Terrain is a resource to spend, remove, or reshape for value.</li><li>A slow start grows stronger as more Terrain cards enter the shared layout.</li><li>Many cantrips offer a small effect and draw a card.</li><li>The special Fertilize ability lays the groundwork for future Verdant Terrain.</li></ul></article>
             <article class="faction-card faction-brightworks"><div class="faction-card-head"><img class="faction-logo" src="./assets/Faction_Radiance.png?v=small-icons" alt=""><div><h2>Brightworks</h2><span class="faction-terrain">Radiance</span></div></div><p>Brightworks advances technology and manages energy sustainably. They design new devices and build local power sources to keep water intakes, workshops, and cold storage facilities running even when electricity is limited.</p><h3>Vision</h3><p class="faction-vision" data-faction-vision="Brightworks"></p><h3>Card identity</h3><ul class="faction-traits"><li>Card effects let you generate, consume or exchange Lumens.</li><li>Radiance Terrain is scarce, so each Terrain is worth protecting.</li><li>Card effects reward arranging Radiance Terrain in isolated Zones with no adjacent Radiance Terrain.</li><li>Radiance favors fast, aggressive pressure.</li></ul></article>

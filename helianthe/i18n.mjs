@@ -1,4 +1,4 @@
-import { polish } from './translations-pl.mjs?v=shared-land-1';
+import { polish } from './translations-pl.mjs?v=aurelia-world-1';
 
 const preferenceKey = 'helianthe-language';
 const supportedLanguages = new Set(['en', 'pl']);
