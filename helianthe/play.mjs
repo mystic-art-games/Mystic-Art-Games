@@ -1,13 +1,13 @@
 import { cardRuleTitle } from './card-rule-titles.mjs';
 import { t, translateMarkup } from './i18n.mjs?v=costs-1';
-import { localizedCardTitle } from './card-localization.mjs?v=aurelia-base-1';
+import { localizedCardTitle } from './card-localization.mjs?v=starter-en-1';
 import { normalizedPlayEffect, terrainLabel, cardEffectLabel, routeLabel } from './terrain-labels.mjs';
-import { extendedEventRules, extendedKinds, extendedEventStep } from './play-extended-events.mjs?v=costs-1';
+import { extendedEventRules, extendedKinds, extendedEventStep } from './play-extended-events.mjs?v=starter-en-1';
 import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=costs-1';
 import { entityEffectsSuppressed, passiveEntityKind, vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
 
 import { patronDisplayName } from './patrons.mjs?v=aurelia-base-1';
-import { showArtworkSpinner } from './card-renderer.mjs?v=aurelia-base-1';
+import { showArtworkSpinner } from './card-renderer.mjs?v=starter-en-1';
 
 const terrainFullArtUrl = terrain => new URL(`./assets/Terrain_${terrain}_Full_Art.png`, import.meta.url).href;
 const defaultTableName = hostName => `${Array.from(String(hostName ?? '').trim() || 'Player').slice(0, 52).join("")}'s Table`;
@@ -401,6 +401,8 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     if (card?.card_type === 'Event' && !String(card.effect || '').trim()) return ['', 'none', ''];
     const effect = normalizedPlayEffect(card?.effect);
     const current = extendedEventRules[card?.title];
+    // Cards already dealt may still carry the earlier wording.
+    if (card?.title === 'Genome Reactivation' && effect === 'remove a verdant terrain to reclaim an entity from your archive.') return current;
     if (current?.[0] === effect) return current;
     const rule = eventEffects[cardRuleTitle(card?.title)];
     if (rule?.[0] === effect) return rule;
@@ -767,6 +769,9 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     if (node.entity) return null;
     if (!terrainTypes.includes(node.terrain)) return null;
     const effect = String(card.effect || '').replace(/\s+/g, ' ').toLowerCase();
+    if (effect.includes('this entity can be evoked only on a non-vestige terrain')) {
+      return node.terrain === 'Symbiosis' || node.terrain === 'Vestige' ? null : 'place';
+    }
     if (effect.includes('this entity can be evoked only on a non-flow terrain')) {
       return node.terrain === 'Flow' ? null : 'place';
     }

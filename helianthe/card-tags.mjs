@@ -37,7 +37,7 @@ export function normalizeCardTags(input) {
 const TITLES_BY_TAG = {
   'cantrip': ['Breachside Repairs', 'Grid Stabilization', 'Reclamation Pulse', 'Seed Convoy', 'Terrestrial Reorientation', 'Verdant Vineroots'],
   'card-draw': ['Breachside Repairs', 'Confluence', 'Echo-Foundry Ruins', 'Expansive Ivy', 'Feel the Power', 'Festival of New Canopies', 'Garden of Shared Roots', 'Grid Stabilization', 'Kupala Night', 'Mirrorpool Shrine', 'Mossveil Settlement', 'Natural Habitat', 'Nautilus Thought', 'Path of Radiance', 'Reclamation Pulse', 'River Pact Crossing', 'Seed Convoy', 'Solar Commons', 'Terrace Keepers', 'Terrestrial Reorientation', 'The High Seas', 'Verdant Vineroots', 'Wood Wide Web'],
-  'card-selection': ['Echo-Foundry Ruins', 'Echoes Beneath the Ruins', 'Festival of New Canopies', 'River Pact Crossing', 'The High Seas'],
+  'card-selection': ['Echo-Foundry Ruins', 'Echoes Beneath the Ruins', 'Festival of New Canopies'],
   'removal': ['Bramble Briar', 'Canopy Surveyor', 'Compost Front', 'Dematerialize', 'Fertile Rain', 'Fungal Rainwood', 'Glade Surveyor', 'Lilac Overgrowth', 'Memories of Atlantis', 'Reclamation Pulse', 'Regrow', 'Raincatcher Terraces', 'Skyfire', 'Sludge Bath', 'Solar Bombardment', 'Through Fire Reborn'],
   'terrain-creation': ['Dreamwell Courtyard', 'Echo-Foundry Ruins', 'Equatorial Forests', 'Garden of Shared Roots', 'Land Gift', 'Lumen Workshop District', 'Spreading Ivy', 'Tropical Rainfall'],
   'transformation': ['Bubble Switch', 'Bubble Transmutation', 'Green Reclamation', 'Symbiotic Accord', 'Waterish Doppelganger', 'Wave of Change'],
@@ -46,9 +46,9 @@ const TITLES_BY_TAG = {
   'protection': ['Controlled Overload', 'Glade Surveyor', 'Grid Stabilization', 'Heart of Aurelia', 'Helianthus Nursery', 'Liquid Protection', 'Moss Bastion', 'Radiant Lock', 'Radiant Protector', 'Reclamation Pulse', 'Nautilus Thought', 'Static Insulation', 'Tideglass Lagoon', 'Undying Mycelium Network', 'Verdant Faultline'],
   'lumens': ['Kaelor, The First Spark', 'Battery Orchard', 'Beacon Grid', 'Breachside Repairs', 'Controlled Overload', 'Dawnfield Settlement', 'Efficient Grid', 'Electrostatic Spread', 'Feel the Power', 'Grid Stabilization', 'Heart of Aurelia', 'Heliotic Discharge', 'Impulse Transmittion', "Lil' Liss Bandito", 'Path of Radiance', 'Solar Bombardment', 'Solar Converter', 'Solen, Architect of Dawn', 'Sunwire Avenue', 'Sunwire Spire'],
   'recall': ['Bramble Briar', 'Memories of Atlantis', "Poseidon's Chosen One", 'Regrow', 'Rematerialize', 'Spark of Invention', 'Sunken Archive'],
-  'relocation': ['Bubble Swap', 'Bubble Switch', 'Glade Surveyor', 'Grid Reconfiguration', 'Helianthus Nursery', 'Hyphal Reorientation', 'Impulse Transmittion', 'Landshift', "Lil' Liss Bandito", 'March of Marshrooms', 'March of Mushrooms', 'Migration of Wind-Sails', 'Mirrorpool Shrine', 'Terrestrial Reorientation'],
+  'relocation': ['Bubble Swap', 'Bubble Switch', 'Glade Surveyor', 'Grid Reconfiguration', 'Helianthus Nursery', 'Hyphal Reorientation', 'Impulse Transmittion', 'Landshift', "Lil' Liss Bandito", 'March of Marshrooms', 'March of Mushrooms', 'Migration of Wind-Sails', 'Terrestrial Reorientation'],
   'entangle': ['Thalos, Tidekeeper of the Deep', 'Chrystofoles, The Rootwright', 'Echoes Beneath the Ruins', 'Fungal Rainwood', 'Garden of Shared Roots', 'Hyphae', 'Hyphal Reorientation', 'Kupala Night', 'Lanternhollow', 'March of Marshrooms', 'March of Mushrooms', 'Shared Canal Gathering', 'Sporebound Relay', 'Terrestrial Reorientation'],
-  'extra-play': ['Confluence', 'Entitmania'],
+  'extra-play': ['Confluence', 'Entitmania', 'The High Seas'],
   'lockdown': ["Eldervine's Vigil"],
   'scoring': ['Myrr, The Rootweaver', 'Solen, Architect of Dawn', 'Thalos, Tidekeeper of the Deep', 'Zhyr, Stitcher of the Wild', 'Kaelor, The First Spark', "Nautilus's Thought", 'Night of Remembered Names'],
 };

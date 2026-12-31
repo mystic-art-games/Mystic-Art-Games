@@ -1,7 +1,7 @@
 import { cardRuleTitle } from './card-rule-titles.mjs';
 import { t } from './i18n.mjs?v=costs-1';
 import { canEntangle, flowGroup, nodesShareSide as adjacent } from './play-flow-network.mjs';
-import { localizedCardTitle } from './card-localization.mjs?v=polish-card-fields-1';
+import { localizedCardTitle } from './card-localization.mjs?v=starter-en-1';
 import { terrainLabel } from './terrain-labels.mjs';
 import { entityEffectsSuppressed, vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
 import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=costs-1';
@@ -11,7 +11,7 @@ import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtectio
 // silently resolve as an older version of an effect.
 export const extendedEventRules = {
   'Biodeconstruction': ['remove a verdant terrain to remove an entity adjacent to that terrain.', 'biodeconstruction', 'empty unprotected Verdant Terrain'],
-  'Genome Reactivation': ['remove a verdant terrain to reclaim an entity from your archive.', 'regrow', 'empty unprotected Verdant Terrain'],
+  'Genome Reactivation': ['remove a verdant terrain to reclaim an entity from your archive to your hand.', 'regrow', 'empty unprotected Verdant Terrain'],
   'Bubble Swap': ['switch places of two entities.', 'swap_entities', 'an Entity'],
   'Bubble Switch': ['relocate a flow entity from a flow terrain to an adjacent terrain, after that change that terrain to a flow terrain.', 'bubble_switch', 'a Flow Entity on Flow Terrain'],
   'Compost Front': ['remove an empty verdant terrain to remove an entity.', 'compost_front', 'empty Verdant Terrain'],
