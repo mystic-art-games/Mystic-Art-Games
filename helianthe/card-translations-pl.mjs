@@ -132,7 +132,7 @@ export const polishPatronCredos = {
   "Everything moves through my docks.": "Wszystko przechodzi przez moje doki.",
   "Pay up. Lights out.": "Płać. Gasimy światło.",
   "Every root owes me a favor.": "Każdy korzeń jest mi winien przysługę.",
-  "I plant trouble on your turf.": "Sieję kłopoty na twoim terenie.",
+  "I plant trouble on your turf.": "Sieję kłopoty w twojej dzielnicy.",
   "Every current pays its dues.": "Każdy nurt płaci haracz.",
   "This city grows on my terms.": "To miasto rośnie na moich warunkach.",
   "Every spark has a price.": "Każda iskra ma swoją cenę.",
