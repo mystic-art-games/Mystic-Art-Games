@@ -20,8 +20,7 @@ button:hover:not(:disabled) { background: #e0ebda; }
 button:disabled { opacity: .55; cursor: not-allowed; }
 .masthead { position: sticky; z-index: 20; top: 0; display: flex; align-items: center; gap: .5rem; height: 76px; padding: 0 1.5rem; border-bottom: 1px solid rgba(132, 177, 139, .28); background: var(--frame-gradient-dark); box-shadow: 0 5px 22px rgba(0, 19, 13, .2); color: #fff8e8; }
 .brand { display: flex; align-items: center; gap: .65rem; min-width: 205px; }
-.brand-mark { display: block; width: 2.4rem; height: 2.4rem; object-fit: contain; }
-.brand strong { display: block; font: 800 2rem Nunito, Arial, sans-serif; line-height: 1; }
+.brand-mark { display: block; box-sizing: border-box; width: min(196px, 55vw); height: 2.75rem; object-fit: cover; padding-inline: .55rem; background: #fff8df; border: 1px solid #d6b45b; border-radius: .65rem; }
 .header-controls { display: flex; align-items: center; gap: .75rem; flex: 1; min-width: 0; }
 .mobile-menu-panel { display: contents; }
 .account-controls { display: flex; align-items: center; gap: .55rem; margin-left: 0; padding-left: .85rem; border-left: 1px solid rgba(132, 177, 139, .45); }
@@ -170,7 +169,12 @@ body:not(.dark-mode) #profile-form .favorite-card-trigger { background: #fff !im
 .about-content::-webkit-scrollbar { display: none; }
 .about-panel .panel-head { display: none; }
 .about-panel .about-section { border: 0; background: transparent; }
-.about-intro { max-width: 76ch; margin: 0 0 1.35rem; }
+.about-intro { margin: 0 0 1.35rem; }
+.about-key-art { display: block; width: 100%; height: auto; margin: 0 auto 1rem; border-radius: 14px; }
+@media (min-width: 851px) {
+  .about-intro { display: grid; grid-template-columns: minmax(0, 1fr) 43%; column-gap: 1.5rem; align-content: center; }
+  .about-key-art { grid-area: 1 / 2 / 4 / 3; align-self: center; margin: 0; }
+}
 .about-intro p { margin: .65rem 0 0; line-height: 1.6; }
 .about-lead { color: #265847; font-size: 1.25rem; font-weight: 700; }
 .about-definition { margin: 1rem auto 0; max-width: 760px; color: #68756d; font-size: .9rem; font-style: italic; }
