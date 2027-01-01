@@ -1,4 +1,4 @@
-# Helianthe website information architecture
+# Sunrivals website information architecture
 
 - The main navigation is **Play**, **About**, **Cards**, **Decks**, **Profiles**, and **Get the Game**. Get the Game previews the physical base game and offers a launch notification request by email and a shortcut to Play. Play is the lobby for signed-in players. Use “table” in player-facing Play copy. Profiles covers community members. Patron records belong in Cards.
 - About contains **Overview**, **World and story**, **Factions**, **Patrons**, **Rules**, **Glossary**, and **Ideas**. Keep About active for all seven subtabs. Keep the subtab navigation visible while its content scrolls and accessible by keyboard and on mobile.

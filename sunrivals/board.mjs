@@ -143,7 +143,7 @@ export function createBoard(root, { getDecks, getCards, getPatron, getUserId, li
   }
 
   function restore() {
-    const next = 'helianthe-board-v1:' + (getUserId() || 'guest');
+    const next = 'sunrivals-board-v1:' + (getUserId() || 'guest');
     if (key === next) return;
     clearWorld();
     items = [];

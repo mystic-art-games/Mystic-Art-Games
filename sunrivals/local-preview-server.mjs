@@ -3,7 +3,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = resolve(process.env.HELIANTHE_SITE_ROOT || fileURLToPath(new URL('..', import.meta.url)));
+const root = resolve(process.env.SUNRIVALS_SITE_ROOT || fileURLToPath(new URL('..', import.meta.url)));
 const port = Number(process.env.PORT || process.argv[process.argv.indexOf('--port') + 1] || 4177);
 const mimeTypes = {
   '.css': 'text/css; charset=utf-8',
@@ -21,7 +21,7 @@ const mimeTypes = {
 };
 
 function safePath(urlPath) {
-  const requestPath = decodeURIComponent(urlPath).replace(/^\/helianthe(?:\/|$)/, '/helianthe/');
+  const requestPath = decodeURIComponent(urlPath).replace(/^\/sunrivals(?:\/|$)/, '/sunrivals/');
   const candidate = resolve(join(root, requestPath.replace(/^\//, '')));
   const rel = relative(root, candidate);
   if (rel.startsWith('..') || rel.includes(`..${process.platform === 'win32' ? '\\' : '/'}`)) return null;
@@ -37,9 +37,15 @@ const server = createServer(async (request, response) => {
   try {
     const requestUrl = new URL(request.url || '/', `http://${request.headers.host || '127.0.0.1'}`);
     const pathname = requestUrl.pathname;
-    const deckRoute = /^\/helianthe\/decks\/[^/]+\/?$/.test(pathname);
-    const tabRoute = /^\/helianthe\/(about|world|factions|patrons|rules|glossary|ideas|cards|decks|board|play|profiles|get-the-game)\/?$/.test(pathname);
-    let filePath = safePath(deckRoute || tabRoute ? '/helianthe/index.html' : pathname);
+    if (/^\/helianthe(?:\/|$)/.test(pathname)) {
+      const location = pathname.replace(/^\/helianthe/, '/sunrivals') + requestUrl.search;
+      response.writeHead(308, { location });
+      response.end();
+      return;
+    }
+    const deckRoute = /^\/sunrivals\/decks\/[^/]+\/?$/.test(pathname);
+    const tabRoute = /^\/sunrivals\/(about|world|factions|patrons|rules|glossary|ideas|cards|decks|board|play|profiles|get-the-game)\/?$/.test(pathname);
+    let filePath = safePath(deckRoute || tabRoute ? '/sunrivals/index.html' : pathname);
     if (!filePath) { response.writeHead(403); response.end('Forbidden'); return; }
     try { if ((await stat(filePath)).isDirectory()) filePath = join(filePath, 'index.html'); }
     catch { response.writeHead(404); response.end('Not found'); return; }
@@ -53,5 +59,5 @@ const server = createServer(async (request, response) => {
 });
 
 server.listen(port, '127.0.0.1', () => {
-  console.log(`Helianthe local preview: http://127.0.0.1:${port}/helianthe/`);
+  console.log(`Sunrivals local preview: http://127.0.0.1:${port}/sunrivals/`);
 });

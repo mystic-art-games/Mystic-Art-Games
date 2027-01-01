@@ -1,15 +1,15 @@
 {
-  "name": "Helianthe",
-  "short_name": "Helianthe",
-  "description": "Helianthe community card editor",
-  "start_url": "/helianthe/",
-  "scope": "/helianthe/",
+  "name": "Sunrivals",
+  "short_name": "Sunrivals",
+  "description": "Sunrivals community card editor",
+  "start_url": "/sunrivals/",
+  "scope": "/sunrivals/",
   "display": "standalone",
   "background_color": "#f7f1dc",
   "theme_color": "#153f34",
   "icons": [
     {
-      "src": "../images/helianthe-logo.png",
+      "src": "../images/sunrivals-logo.png",
       "sizes": "1254x1254",
       "type": "image/png",
       "purpose": "any maskable"

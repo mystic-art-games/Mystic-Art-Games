@@ -1,7 +1,7 @@
 Add-Type -AssemblyName System.Drawing
 
 $assets = (Resolve-Path (Join-Path $PSScriptRoot '..\assets')).Path
-$terrainArt = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..\Helianthe\media\Terrains')).Path
+$terrainArt = (Resolve-Path 'D:\OneDrive\MysticArtGames\Workspaces_Content\Sunrivals_Content\media\Terrains').Path
 $output = Join-Path $assets 'vision-board-transparent.png'
 
 function New-RoundedPath([int]$x, [int]$y, [int]$width, [int]$height, [int]$radius) {

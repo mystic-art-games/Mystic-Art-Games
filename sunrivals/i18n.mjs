@@ -1,6 +1,31 @@
 import { polish } from './translations-pl.mjs?v=vestige-1';
 
-const preferenceKey = 'helianthe-language';
+// Import browser data once per storage area, before the language, board or lobby reads it.
+// Leave the old keys intact for players with older tabs open.
+function importPreviousSettings(area) {
+  try {
+    const storage = window[area];
+    const marker = 'sunrivals-settings-imported';
+    if (storage.getItem(marker)) return;
+    const prefix = 'helianthe-';
+    for (const key of Object.keys(storage)) {
+      if (!key.startsWith(prefix)) continue;
+      const next = 'sunrivals-' + key.slice(prefix.length);
+      const value = storage.getItem(key);
+      if (value !== null && storage.getItem(next) === null) storage.setItem(next, value);
+    }
+    storage.setItem(marker, '1');
+  } catch {
+    // The browser may block storage or have no space left.
+  }
+}
+
+if (typeof window !== 'undefined') {
+  importPreviousSettings('localStorage');
+  importPreviousSettings('sessionStorage');
+}
+
+const preferenceKey = 'sunrivals-language';
 const supportedLanguages = new Set(['en', 'pl']);
 function preferredLanguage() {
   const languageOverride = new URLSearchParams(location.search).get('lang');

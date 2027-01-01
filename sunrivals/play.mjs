@@ -1287,13 +1287,13 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const key = matchLogKey();
     if (matchClock?.key !== key) {
       let startedAt = 0;
-      try { if (key) startedAt = Number(sessionStorage.getItem(`helianthe-match-clock:${key}`)) || 0; } catch {}
+      try { if (key) startedAt = Number(sessionStorage.getItem(`sunrivals-match-clock:${key}`)) || 0; } catch {}
       matchClock = { key, startedAt, retryAt: 0 };
     }
     if (visible && !inLobby && !$('game').hidden && key) {
       if (!matchClock.startedAt && choiceVisible) {
         matchClock.startedAt = Date.now();
-        try { sessionStorage.setItem(`helianthe-match-clock:${key}`, String(matchClock.startedAt)); } catch {}
+        try { sessionStorage.setItem(`sunrivals-match-clock:${key}`, String(matchClock.startedAt)); } catch {}
       } else if (!matchClock.startedAt && room.turn_phase !== 'roll' && room.turn_phase !== 'choose_first'
         && Date.now() >= matchClock.retryAt) {
         void recoverMatchClock(matchClock).catch(() => {});
@@ -1328,7 +1328,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const choosing = room?.status === 'active' && room.turn_phase === 'choose_first';
     if (rolling || choosing) openingDealPendingKey = key;
     const winnerId = openingDiceWinner();
-    const revealStorageKey = `helianthe-opening-result:${userId}:${key}`;
+    const revealStorageKey = `sunrivals-opening-result:${userId}:${key}`;
     let revealSeen = false;
     try { revealSeen = sessionStorage.getItem(revealStorageKey) === 'shown'; } catch {}
     const revealing = !rolling && Boolean(winnerId) && room.turn_number <= 1
@@ -2476,8 +2476,8 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     }
   }
   $('message-close').addEventListener('click', () => message());
-  function storageKey() { return `helianthe-play-room:${userId}`; }
-  function awayStorageKey() { return `helianthe-play-away-lobby:${userId}`; }
+  function storageKey() { return `sunrivals-play-room:${userId}`; }
+  function awayStorageKey() { return `sunrivals-play-away-lobby:${userId}`; }
   function rememberAwayLobby(id) { try { if (id) localStorage.setItem(awayStorageKey(), id); else localStorage.removeItem(awayStorageKey()); } catch {} }
   function awayLobbyRoom() { try { return localStorage.getItem(awayStorageKey()); } catch { return null; } }
   function remember(id) { try { if (id) localStorage.setItem(storageKey(), id); else { localStorage.removeItem(storageKey()); rememberAwayLobby(null); } } catch {} }

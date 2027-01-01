@@ -28,10 +28,12 @@ document.addEventListener('click', event => {
 const DEFAULT_PATRON_NAME = PATRONS[0].name;
 
 document.title = ['127.0.0.1', 'localhost', '::1'].includes(window.location.hostname)
-  ? t('Helianthe — Local Preview')
-  : 'Helianthe';
+  ? t('Sunrivals — Local Preview')
+  : 'Sunrivals';
 
 const $ = selector => document.querySelector(selector);
+// Supabase allows this existing callback. The redirect carries the session fragment to Sunrivals.
+const AUTH_RETURN_URL = 'https://mysticart.games/helianthe/';
 const arrivedFromPasswordRecovery = new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery';
 if (!window.supabase?.createClient) throw new Error('The Supabase client could not be loaded.');
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -48,9 +50,9 @@ let addToDeckCard = null;
 let recentDeckCardAddition = null;
 const ARTWORK_UPLOAD_LIMIT = 100 * 1024;
 const AVATAR_UPLOAD_LIMIT = 80 * 1024;
-const DECK_PATRONS_KEY = 'helianthe-deck-patrons';
-const PATRON_CARD_OVERRIDES_KEY = 'helianthe-patron-card-overrides';
-const DELETED_PATRON_CARDS_KEY = 'helianthe-deleted-patron-cards';
+const DECK_PATRONS_KEY = 'sunrivals-deck-patrons';
+const PATRON_CARD_OVERRIDES_KEY = 'sunrivals-patron-card-overrides';
+const DELETED_PATRON_CARDS_KEY = 'sunrivals-deleted-patron-cards';
 const PATRON_TERRAIN = { Flowbound: 'Flow', Brightworks: 'Radiance', Dreamwardens: 'Symbiosis', Greenweave: 'Verdant' };
 const defaultPatronCards = PATRONS.map(patron => ({
   id: `patron:${patron.name}`,
@@ -358,12 +360,12 @@ function fileFromDataUrl(dataUrl) {
 }
 
 function pendingAvatarKey(email) {
-  return `helianthe-pending-avatar:${String(email || '').trim().toLowerCase()}`;
+  return `sunrivals-pending-avatar:${String(email || '').trim().toLowerCase()}`;
 }
 
 function status(message, error = false) {
   const method = error ? 'error' : 'info';
-  console[method](`[Helianthe] ${message}`);
+  console[method](`[Sunrivals] ${message}`);
 }
 
 function ownerName(id) {
@@ -982,7 +984,7 @@ function requestedDeck() {
     const id = new URLSearchParams(url.hash.slice('#decks?'.length)).get('deck');
     return id ? { id } : null;
   }
-  const deckPath = url.pathname.match(/^\/helianthe\/decks\/([^/]+)\/?$/);
+  const deckPath = url.pathname.match(/^\/sunrivals\/decks\/([^/]+)\/?$/);
   let name = url.searchParams.get('deck');
   if (deckPath) {
     try { name = decodeURIComponent(deckPath[1]); }
@@ -1001,7 +1003,7 @@ function updateDeckUrl(deck) {
   const url = new URL(window.location.href);
   url.searchParams.delete('deck');
   url.searchParams.delete('deckId');
-  url.pathname = '/helianthe/decks';
+  url.pathname = '/sunrivals/decks';
   url.hash = '';
   if (deck) {
     const name = deckUrlName(deck);
@@ -1017,7 +1019,7 @@ function requestedTab() {
   if (requestedDeck()) return 'decks';
   const url = new URL(window.location.href);
   const legacyTab = url.hash.slice(1).toLowerCase();
-  const pathTab = url.pathname.match(/^\/helianthe\/([^/]+)\/?$/)?.[1];
+  const pathTab = url.pathname.match(/^\/sunrivals\/([^/]+)\/?$/)?.[1];
   const name = legacyTab || pathTab || (url.searchParams.has('room') ? 'play' : 'about');
   if (name === 'rules-glossary') return 'glossary';
   return TAB_NAMES.includes(name) ? name : 'about';
@@ -1059,7 +1061,7 @@ function showTab(name, { updateUrl = true } = {}) {
     url.searchParams.delete('deck');
     url.searchParams.delete('deckId');
     // Keep Board reloadable even on preview servers without a Board route.
-    url.pathname = name === 'board' ? '/helianthe/' : '/helianthe/' + name;
+    url.pathname = name === 'board' ? '/sunrivals/' : '/sunrivals/' + name;
     url.hash = name === 'board' ? 'board' : '';
     if (url.href !== window.location.href) window.history.replaceState(null, '', url);
   }
@@ -1990,7 +1992,7 @@ function setAuthMode(mode) {
   const requestingReset = mode === 'reset-request';
   const settingPassword = mode === 'new-password';
   const form = $('#auth-modal-form');
-  $('#auth-modal-title').textContent = signingUp ? t('Create your Helianthe account') : requestingReset ? t('Reset your password') : settingPassword ? t('Choose a new password') : t('Sign in to Helianthe');
+  $('#auth-modal-title').textContent = signingUp ? t('Create your Sunrivals account') : requestingReset ? t('Reset your password') : settingPassword ? t('Choose a new password') : t('Sign in to Sunrivals');
   $('#auth-modal-description').textContent = signingUp ? t('Create your profile and choose the card that represents you best.')
     : requestingReset ? t('Enter your email address and we will send you a recovery link.')
     : settingPassword ? t('Enter and confirm your new password.') : t('Sign in to create cards and build your own decks.');
@@ -3088,7 +3090,7 @@ async function reloadCollections() {
   await Promise.all(missingOwnPatrons.map(async deck => {
     const patronName = state.decks.find(item => item.id === deck.id)?.patron_name || DEFAULT_PATRON_NAME;
     const { error } = await client.from('decks').update({ patron_name: patronName }).eq('id', deck.id).eq('owner_id', state.user.id);
-    if (error) console.warn('[Helianthe] Could not save default deck Patron:', error.message);
+    if (error) console.warn('[Sunrivals] Could not save default deck Patron:', error.message);
   }));
   play.refreshCollections();
   refreshCardAuthorFilter();
@@ -3194,7 +3196,7 @@ function startRealtimeSync() {
       }
     } catch (cause) { status(cause.message, true); }
   };
-  const channel = client.channel('helianthe-workspace')
+  const channel = client.channel('sunrivals-workspace')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'cards' }, refreshCards)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, refreshProfiles)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'decks' }, refreshDecks)
@@ -3255,7 +3257,7 @@ function updateAuthenticatedControls() {
 
 async function loadWorkspace() {
   const version = ++state.authVersion;
-  status(t('Loading your Helianthe workspace…'));
+  status(t('Loading your Sunrivals workspace…'));
   try {
     const user = await api.currentUser();
     if (!user || version !== state.authVersion) return;
@@ -3309,7 +3311,7 @@ async function loadPublicWorkspace() {
   updateAuthenticatedControls();
   state.card = null; state.deck = null; state.profile = null; ++state.artworkSerial; ++state.renderSerial;
   releaseArtwork();
-  status(t('Loading public Helianthe cards…'));
+  status(t('Loading public Sunrivals cards…'));
   try {
     await reloadCollections();
     startRealtimeSync();
@@ -3363,7 +3365,7 @@ async function submitPasswordRecovery(event) {
     if (!email || !form.elements.email.checkValidity()) return showAuthMessage('Enter a valid email address.', true);
     const stopLoading = setButtonLoading(button, 'Sending…');
     try {
-      const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: 'https://mysticart.games/helianthe/' });
+      const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: AUTH_RETURN_URL });
       showAuthMessage(error ? `Could not send the recovery link: ${error.message}` : 'If this account exists, a recovery link has been sent to that email address.', Boolean(error));
     } catch (cause) { showAuthMessage('Could not send the recovery link. Try again.', true); }
     finally { stopLoading(); }
@@ -3426,7 +3428,7 @@ async function submitSignUp(event) {
     response = await client.auth.signUp({
       email: form.elements.email.value.trim(), password: form.elements.password.value,
       options: {
-        emailRedirectTo: 'https://mysticart.games/helianthe/',
+        emailRedirectTo: AUTH_RETURN_URL,
         data: {
           display_name: form.elements.display_name.value.trim(),
           bio: form.elements.bio.value.trim(),
@@ -3474,8 +3476,8 @@ $('#browse-without-account').addEventListener('click', loadPublicWorkspace);
 
 $('#edition-play').addEventListener('click', () => showTab('play'));
 const launchRequest = language === 'pl'
-  ? 'Proszę o jednorazowe powiadomienie o premierze gry pudełkowej Helianthe – Wizje Aurelii.'
-  : 'Please email me once when the physical edition of Helianthe – Visions of Aurelia launches.';
+  ? 'Proszę o jednorazowe powiadomienie o premierze gry pudełkowej Sunrivals – Wizje Aurelii.'
+  : 'Please email me once when the physical edition of Sunrivals – Visions of Aurelia launches.';
 const launchDialog = $('#launch-dialog');
 $('#edition-notify').addEventListener('click', () => launchDialog.showModal());
 launchDialog.querySelector('.auth-modal-close').addEventListener('click', () => launchDialog.close());
@@ -3483,7 +3485,7 @@ launchDialog.addEventListener('close', () => $('#launch-form').reset());
 $('#launch-form').addEventListener('submit', event => {
   event.preventDefault();
   const body = [launchRequest, $('#launch-email').value.trim()].join('\r\n');
-  window.location.href = 'mailto:contact@mysticart.games?subject=Helianthe&body=' + encodeURIComponent(body);
+  window.location.href = 'mailto:contact@mysticart.games?subject=Sunrivals&body=' + encodeURIComponent(body);
 });
 for (const tab of $('#tabs').querySelectorAll('button[data-tab]')) tab.addEventListener('click', () => showTab(tab.dataset.tab));
 for (const tab of document.querySelectorAll('[data-about-tab]')) {
@@ -3611,7 +3613,7 @@ function initializeCardColumns(prefix) {
   const resize = () => sizeCardColumns(prefix);
   const menu = $('#' + prefix + '-column-menu');
   const trigger = $('#' + prefix + '-column-trigger');
-  const storageKey = 'helianthe-hidden-' + prefix + '-columns';
+  const storageKey = 'sunrivals-hidden-' + prefix + '-columns';
   const compact = window.matchMedia('(max-width: 600px)');
   const options = [...menu.querySelectorAll('input[type="checkbox"]')];
   let hidden = [];
@@ -4241,7 +4243,7 @@ async function exportCardSheets(cards, filename, button, message) {
     const url = URL.createObjectURL(documentBlob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `Helianthe - ${name}.pdf`;
+    link.download = `Sunrivals - ${name}.pdf`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     message.textContent = t`Downloaded ${total} cards as PDF.`;

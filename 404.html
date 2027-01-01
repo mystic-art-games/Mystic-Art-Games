@@ -6,19 +6,23 @@
   <title>Page not found</title>
   <script>
     const url = new URL(window.location.href);
-    const deckPath = url.pathname.match(/^\/helianthe\/decks\/([^/]+)\/?$/);
-    if (deckPath) {
+    const path = url.pathname.replace(/^\/helianthe(?=\/|$)/, '/sunrivals');
+    const deckPath = path.match(/^\/sunrivals\/decks\/([^/]+)\/?$/);
+    if (path !== url.pathname && /^\/sunrivals(?:\/(?:index\.html|mobile-preview\.html)?)?$/.test(path)) {
+      url.pathname = path.endsWith('mobile-preview.html') ? path : '/sunrivals/';
+      window.location.replace(url);
+    } else if (deckPath) {
       try {
-        url.pathname = '/helianthe/';
+        url.pathname = '/sunrivals/';
         url.searchParams.set('deck', decodeURIComponent(deckPath[1]));
         window.location.replace(url);
       } catch {
         // Leave the fallback page visible for malformed links.
       }
     } else {
-      const tabPath = url.pathname.match(/^\/helianthe\/(about|world|factions|patrons|rules|glossary|ideas|cards|decks|board|play|profiles|get-the-game)\/?$/);
+      const tabPath = path.match(/^\/sunrivals\/(about|world|factions|patrons|rules|glossary|ideas|cards|decks|board|play|profiles|get-the-game)\/?$/);
       if (tabPath) {
-        url.pathname = '/helianthe/';
+        url.pathname = '/sunrivals/';
         url.hash = tabPath[1];
         window.location.replace(url);
       }
