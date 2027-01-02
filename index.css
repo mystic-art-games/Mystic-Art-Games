@@ -12,6 +12,37 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scrollbar-gutter: stable; }
+
+/* Match the Sunrivals glass rail while keeping native page scrolling. */
+@media (forced-colors: none) {
+  @supports selector(::-webkit-scrollbar) {
+    html {
+      --glass-thumb: linear-gradient(135deg, rgba(255,255,255,.96), rgba(215,240,221,.72) 48%, rgba(78,135,104,.42)) #e0eee4;
+      --glass-hover: linear-gradient(135deg, white, rgba(215,240,221,.84) 48%, rgba(78,135,104,.5)) #e0eee4;
+    }
+    html:has(body.dark-mode) {
+      --glass-thumb: linear-gradient(135deg, rgba(255,255,255,.96), rgba(171,216,184,.7) 48%, rgba(42,94,65,.46)) #254638;
+      --glass-hover: linear-gradient(135deg, white, rgba(171,216,184,.78) 48%, rgba(42,94,65,.54)) #254638;
+    }
+    html::-webkit-scrollbar { width: 12px; }
+    html::-webkit-scrollbar-track {
+      background: linear-gradient(rgba(242,248,235,.84) 0 100%) center / 2px 100% no-repeat;
+    }
+    html::-webkit-scrollbar-thumb {
+      min-height: 32px;
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 6px;
+      background: var(--glass-thumb);
+      box-shadow: 0 3px 8px rgba(20,49,38,.34), inset 2px 2px 3px rgba(255,255,255,.95), inset -2px -2px 4px rgba(65,119,88,.28);
+    }
+    html::-webkit-scrollbar-thumb:hover { background: var(--glass-hover); }
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    html { scrollbar-width: thin; scrollbar-color: #79a58b transparent; }
+    html:has(body.dark-mode) { scrollbar-color: #a9cbb5 transparent; }
+  }
+}
+
 body { margin: 0; background: linear-gradient(145deg, #173f32 0%, #102f27 48%, #08261f 100%) fixed; color: var(--ink); font-family: "Nunito", sans-serif; }
 img { max-width: 100%; display: block; }
 a { color: inherit; }
