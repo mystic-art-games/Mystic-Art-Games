@@ -19,8 +19,9 @@ button { cursor: pointer; border: 1px solid #819e8d; border-radius: 10px; backgr
 button:hover:not(:disabled) { background: #e0ebda; }
 button:disabled { opacity: .55; cursor: not-allowed; }
 .masthead { position: sticky; z-index: 20; top: 0; display: flex; align-items: center; gap: .5rem; height: 76px; padding: 0 1.5rem; border-bottom: 1px solid rgba(132, 177, 139, .28); background: var(--frame-gradient-dark); box-shadow: 0 5px 22px rgba(0, 19, 13, .2); color: #fff8e8; }
-.brand { display: flex; align-items: center; gap: .65rem; min-width: 205px; }
-.brand-mark { display: block; box-sizing: border-box; width: min(196px, 55vw); height: 2.75rem; object-fit: cover; padding-inline: .55rem; background: #fff8df; border: 1px solid #d6b45b; border-radius: .65rem; }
+.brand { display: flex; align-items: center; gap: .45rem; min-width: 205px; }
+.brand-emblem { width: 2.75rem; height: 2.75rem; flex: none; border-radius: 50%; }
+.brand-mark { display: block; box-sizing: border-box; width: min(196px, 55vw); min-width: 0; height: 2.75rem; object-fit: cover; padding-inline: .55rem; background: #fff8df; border: 1px solid #d6b45b; border-radius: .65rem; }
 .header-controls { display: flex; align-items: center; gap: .75rem; flex: 1; min-width: 0; }
 .mobile-menu-panel { display: contents; }
 .account-controls { display: flex; align-items: center; gap: .55rem; margin-left: 0; padding-left: .85rem; border-left: 1px solid rgba(132, 177, 139, .45); }

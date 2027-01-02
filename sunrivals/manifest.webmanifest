@@ -9,8 +9,8 @@
   "theme_color": "#153f34",
   "icons": [
     {
-      "src": "../images/sunrivals-logo.png",
-      "sizes": "1254x1254",
+      "src": "../images/sunrivals-logo.png?v=a3",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     }

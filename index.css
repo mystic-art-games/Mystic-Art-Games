@@ -74,6 +74,8 @@ h1 em { color: var(--forest-soft); font-weight: 500; }
 .game-card:hover .tile-corner, .game-card:focus-visible .tile-corner { transform: translate(2px, -2px); opacity: 1; filter: saturate(.9) brightness(.94); }
 .game-index { color: var(--forest-soft); font-size: .73rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .game-copy h3 { font-size: clamp(2.35rem, 3.5vw, 3.5rem); line-height: 1; margin: 10px 0 11px; }
+.game-emblem { display: inline-block; vertical-align: -.18em; margin-right: .25em; width: 1.12em; height: 1.12em; }
+.game-card-sunrivals .game-emblem { border-radius: 50%; }
 .title-dot { color: var(--sun); }
 .game-copy p { color: var(--muted); font-size: .9rem; line-height: 1.48; margin-bottom: 0; }
 .game-visual { order: -1; aspect-ratio: 16 / 9; overflow: hidden; background: #123f3c; }

@@ -96,7 +96,7 @@ terrainCards.push({
   card_type: 'Terrain',
   terrain: 'none',
   fullArtTerrain: true,
-  fullArtUrl: new URL('./assets/Center_Logo.png', import.meta.url).href,
+  fullArtUrl: new URL('./assets/Center_Logo.png?v=a3', import.meta.url).href,
   tags: [],
 });
 terrainCards.push({
